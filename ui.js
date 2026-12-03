@@ -260,6 +260,11 @@ window.ClaudeTrackerUI = (function () {
     pointer-events: none;
     z-index: 2;
     background: none;
+    /* Never inherit a fade/blur from the row (late-2026 sidebar). */
+    filter: none;
+    mask-image: none;
+    -webkit-mask-image: none;
+    -webkit-font-smoothing: antialiased;
   }
 
   #ct-quota {

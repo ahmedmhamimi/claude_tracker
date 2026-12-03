@@ -240,6 +240,7 @@
   // clears Claude's own row-actions button on hover.
   const DATE_RIGHT_OFFSET = 34;
   const DATE_TITLE_GAP = 6; // breathing room between title text and date
+  const DATE_LINK_INSET = 4; // min gap between the date column and a link's clipped end
 
   // v5.9: Anthropic's latest sidebar update wraps the title in extra
   // flex/clipping containers, so the old approach (padding-right on the
@@ -268,7 +269,11 @@
   function clearSidebarDates() {
     if (_datesCleared) return;
     _datesCleared = true;
-    document.querySelectorAll('.ct-chat-date').forEach(b => b.remove());
+    document.querySelectorAll('.ct-chat-date').forEach(b => {
+      const a = b.parentElement;
+      if (a && a.style.maskImage === 'none') { a.style.maskImage = ''; a.style.webkitMaskImage = ''; }
+      b.remove();
+    });
     document.querySelectorAll('[data-ct-title]').forEach(t => {
       ['display', 'overflow', 'textOverflow', 'whiteSpace', 'boxSizing', 'minWidth', 'flexShrink', 'maxWidth'].forEach(k => { t.style[k] = ''; });
       delete t.dataset.ctTitle;
@@ -294,12 +299,28 @@
       const iso = map[m[1]];
       if (!iso) return;
 
-      if (getComputedStyle(a).position === 'static') a.style.position = 'relative';
+      const aStyle = getComputedStyle(a);
+      if (aStyle.position === 'static') a.style.position = 'relative';
+      // Late-2026 sidebar: Claude fades long titles out with a mask on the
+      // link, which also faded/blurred our badge sitting inside it. Titles
+      // are ellipsis-clamped before the badge (below), so the fade is moot.
+      if ((aStyle.maskImage && aStyle.maskImage !== 'none') || (aStyle.webkitMaskImage && aStyle.webkitMaskImage !== 'none')) {
+        a.style.maskImage = 'none'; a.style.webkitMaskImage = 'none';
+      }
 
       let badge = a.querySelector(':scope > .ct-chat-date');
       if (!badge) {
         badge = document.createElement('span');
         badge.className = 'ct-chat-date';
+        // Claude's late-2026 sidebar styles every `a > span` (meant for the
+        // title): a fade mask that hid the badge's right 24px, and
+        // display:block that broke its vertical centring. Inline !important
+        // beats their stylesheet rule.
+        badge.style.setProperty('display', 'flex', 'important');
+        badge.style.setProperty('justify-content', 'flex-start', 'important');
+        badge.style.setProperty('font-variant-numeric', 'tabular-nums', 'important');
+        badge.style.setProperty('mask-image', 'none', 'important');
+        badge.style.setProperty('-webkit-mask-image', 'none', 'important');
         a.appendChild(badge);
       }
 
@@ -310,20 +331,53 @@
 
       const titleEl = findTitleEl(a);
       if (titleEl) styleTitleEl(titleEl);
-      pending.push({ badge, titleEl });
+      pending.push({ a, badge, titleEl });
     });
 
     // Phase 2 (reads, then writes): clamp each title to end before its badge.
-    const widths = pending.map(({ badge, titleEl }) => {
+    // Also measure the title's line so the badge is centred on it, not on the
+    // link's whole box (which Claude's newer rows pad/offset differently, which
+    // pushed the badge up and half out of the row).
+    // All badges share one column so the dates line up exactly, whatever
+    // each row's link width or label width. The newer sidebar ends each link
+    // before the row's own icons, by a different amount per row, and clips
+    // overflow, so the column's right edge is the nearer of
+    // DATE_RIGHT_OFFSET from the row's end and DATE_LINK_INSET inside the
+    // narrowest link. Every badge gets the widest label's width with its text
+    // left-aligned (tabular digits), so left and right edges both line up.
+    const textWidth = el => {
+      const rg = document.createRange();
+      rg.selectNodeContents(el);
+      return rg.getBoundingClientRect().width;
+    };
+    const geo = pending.map(({ a, badge, titleEl }) => {
       if (!titleEl) return null;
       const b = badge.getBoundingClientRect();
       const t = titleEl.getBoundingClientRect();
       if (!b.width || !t.width) return null; // hidden / collapsed row
-      return Math.floor(b.left - t.left - DATE_TITLE_GAP);
+      const r = a.getBoundingClientRect();
+      const row = a.parentElement ? a.parentElement.getBoundingClientRect() : r;
+      return { r, row, t, lw: textWidth(badge) };
     });
-    pending.forEach(({ titleEl }, i) => {
-      const w = widths[i];
-      if (titleEl && w !== null && w > 24) titleEl.style.maxWidth = w + 'px';
+    const live = geo.filter(Boolean);
+    if (!live.length) return;
+    const colRight = Math.floor(Math.min(...live.map(g => Math.min(g.row.right - DATE_RIGHT_OFFSET, g.r.right - DATE_LINK_INSET))));
+    const colW = Math.ceil(Math.max(...live.map(g => g.lw)));
+    const colLeft = colRight - colW;
+    pending.forEach(({ a, badge, titleEl }, i) => {
+      const g = geo[i];
+      if (!titleEl || !g) return;
+      const right = Math.round(g.r.right - colRight) + 'px', width = colW + 'px';
+      if (badge.style.right !== right) badge.style.right = right;
+      if (badge.style.width !== width) badge.style.width = width;
+      const w = Math.floor(colLeft - g.t.left - DATE_TITLE_GAP);
+      if (w > 24) titleEl.style.maxWidth = w + 'px';
+      const h = Math.round(g.t.height);
+      if (h > 0) {
+        const top = Math.round(g.t.top - g.r.top - a.clientTop) + 'px', hp = h + 'px';
+        if (badge.style.top !== top) badge.style.top = top;
+        if (badge.style.height !== hp) { badge.style.height = hp; badge.style.bottom = 'auto'; }
+      }
     });
   }
 
