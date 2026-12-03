@@ -290,7 +290,7 @@
     "message": "图表"
   },
   "vm_linkTip": {
-    "message": "打开 VamimiAI，把文字变成图表（新标签页）"
+    "message": "打开 vamimi.com/diagrams，把文字变成图表（新标签页）"
   },
   "vm_linkSub": {
     "message": "把文字变成图表"
@@ -416,7 +416,7 @@
     "message": "侧边栏快捷按钮"
   },
   "ix_uiVmLink": {
-    "message": "侧边栏的 VamimiAI 链接"
+    "message": "侧边栏的 Diagrams 链接"
   },
   "ix_uiDiagram": {
     "message": "回复上的图表按钮"
@@ -449,7 +449,7 @@
     "message": "显示快捷按钮"
   },
   "ix_ghVmLink": {
-    "message": "显示 VamimiAI"
+    "message": "显示 Diagrams"
   },
   "ix_ghDiagram": {
     "message": "图表"

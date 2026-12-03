@@ -290,7 +290,7 @@
     "message": "Diagrama"
   },
   "vm_linkTip": {
-    "message": "Abrir o VamimiAI, que transforma texto em diagramas (nova aba)"
+    "message": "Abrir o vamimi.com/diagrams, que transforma texto em diagramas (nova aba)"
   },
   "vm_linkSub": {
     "message": "De texto para diagramas"
@@ -416,7 +416,7 @@
     "message": "Atalhos da barra lateral"
   },
   "ix_uiVmLink": {
-    "message": "Atalho do VamimiAI na barra lateral"
+    "message": "Atalho do Diagrams na barra lateral"
   },
   "ix_uiDiagram": {
     "message": "Botão Diagrama nas respostas"
@@ -449,7 +449,7 @@
     "message": "Mostrar atalhos"
   },
   "ix_ghVmLink": {
-    "message": "Mostrar VamimiAI"
+    "message": "Mostrar Diagrams"
   },
   "ix_ghDiagram": {
     "message": "Diagrama"

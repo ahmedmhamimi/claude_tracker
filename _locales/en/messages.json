@@ -685,7 +685,7 @@
     "message": "Diagram"
   },
   "vm_linkTip": {
-    "message": "Open VamimiAI, which turns text into diagrams (new tab)"
+    "message": "Open Diagrams on vamimi.com, which turns text into diagrams (new tab)"
   },
   "vm_linkSub": {
     "message": "Text to diagrams"
@@ -811,7 +811,7 @@
     "message": "Sidebar shortcuts"
   },
   "ix_uiVmLink": {
-    "message": "VamimiAI shortcut in the sidebar"
+    "message": "Diagrams shortcut in the sidebar"
   },
   "ix_uiDiagram": {
     "message": "Diagram button on replies"
@@ -844,7 +844,7 @@
     "message": "Show shortcuts"
   },
   "ix_ghVmLink": {
-    "message": "Show VamimiAI"
+    "message": "Show Diagrams"
   },
   "ix_ghDiagram": {
     "message": "Diagram"

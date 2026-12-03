@@ -290,7 +290,7 @@
     "message": "Diagram"
   },
   "vm_linkTip": {
-    "message": "Buka VamimiAI, yang mengubah teks menjadi diagram (tab baru)"
+    "message": "Buka vamimi.com/diagrams, yang mengubah teks menjadi diagram (tab baru)"
   },
   "vm_linkSub": {
     "message": "Teks ke diagram"
@@ -416,7 +416,7 @@
     "message": "Pintasan sidebar"
   },
   "ix_uiVmLink": {
-    "message": "Pintasan VamimiAI di sidebar"
+    "message": "Pintasan Diagrams di sidebar"
   },
   "ix_uiDiagram": {
     "message": "Tombol Diagram di balasan"
@@ -449,7 +449,7 @@
     "message": "Tampilkan pintasan"
   },
   "ix_ghVmLink": {
-    "message": "Tampilkan VamimiAI"
+    "message": "Tampilkan Diagrams"
   },
   "ix_ghDiagram": {
     "message": "Diagram"

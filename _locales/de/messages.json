@@ -290,7 +290,7 @@
     "message": "Diagramm"
   },
   "vm_linkTip": {
-    "message": "VamimiAI öffnen, das Text in Diagramme verwandelt (neuer Tab)"
+    "message": "vamimi.com/diagrams öffnen, das Text in Diagramme verwandelt (neuer Tab)"
   },
   "vm_linkSub": {
     "message": "Text zu Diagrammen"
@@ -416,7 +416,7 @@
     "message": "Seitenleisten-Kurzbefehle"
   },
   "ix_uiVmLink": {
-    "message": "VamimiAI-Kurzlink in der Seitenleiste"
+    "message": "Diagrams-Kurzlink in der Seitenleiste"
   },
   "ix_uiDiagram": {
     "message": "Diagramm-Button bei Antworten"
@@ -449,7 +449,7 @@
     "message": "Kurzbefehle anzeigen"
   },
   "ix_ghVmLink": {
-    "message": "VamimiAI anzeigen"
+    "message": "Diagrams anzeigen"
   },
   "ix_ghDiagram": {
     "message": "Diagramm"

@@ -290,7 +290,7 @@
     "message": "図"
   },
   "vm_linkTip": {
-    "message": "テキストを図に変える VamimiAI を開く（新しいタブ）"
+    "message": "テキストを図に変える vamimi.com/diagrams を開く（新しいタブ）"
   },
   "vm_linkSub": {
     "message": "テキストを図に"
@@ -416,7 +416,7 @@
     "message": "サイドバーのショートカット"
   },
   "ix_uiVmLink": {
-    "message": "サイドバーの VamimiAI リンク"
+    "message": "サイドバーの Diagrams リンク"
   },
   "ix_uiDiagram": {
     "message": "返信の図解ボタン"
@@ -449,7 +449,7 @@
     "message": "ショートカットを表示"
   },
   "ix_ghVmLink": {
-    "message": "VamimiAI を表示"
+    "message": "Diagrams を表示"
   },
   "ix_ghDiagram": {
     "message": "図解"

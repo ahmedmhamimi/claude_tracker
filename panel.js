@@ -332,7 +332,7 @@
       swUi('dates', L('uiDates', 'Dates next to chat titles'), L('uiDatesD', 'When each chat in the sidebar was started')),
       swUi('tools', L('uiTools', 'Sidebar shortcuts'), L('uiToolsD', 'Search, Save all, History, Settings. Settings also open from the toolbar icon.')),
       sw('vamimi', L('uiDiagram', 'Diagram button on replies'), L('uiDiagramD', 'Turns a reply into a diagram with VamimiAI')),
-      swUi('vmLink', L('uiVmLink', 'VamimiAI shortcut in the sidebar'), L('uiVmLinkD', 'Text to diagrams, by the maker of TokenLens'))));
+      swUi('vmLink', L('uiVmLink', 'Diagrams shortcut in the sidebar'), L('uiVmLinkD', 'Text to diagrams, by the maker of TokenLens'))));
 
     // Colours: free for everyone. Presets, or any colour you like.
     const SW = [

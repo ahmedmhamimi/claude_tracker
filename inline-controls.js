@@ -48,7 +48,7 @@
     chips:    { sel: '.ct-chips',          label: () => L('uiChips', 'Stats under each reply'),       where: ['r', 4, 0] },
     dates:    { sel: '.ct-chat-date',      label: () => L('uiDates', 'Dates next to chat titles'),    where: ['l', -26, 0] },
     tools:    { sel: '#cts-sidebar-tools', label: () => L('uiTools', 'Sidebar shortcuts'),           where: ['tr', -2, -10] },
-    vmLink:   { sel: '#cts-vm-link',       label: () => L('uiVmLink', 'VamimiAI shortcut in the sidebar'), where: ['tl', -6, -6] },
+    vmLink:   { sel: '#cts-vm-link',       label: () => L('uiVmLink', 'Diagrams shortcut in the sidebar'), where: ['tl', -6, -6] },
     diagram:  { sel: '.cts-vm-host',       label: () => L('uiDiagram', 'Diagram button on replies'), where: ['r', 4, 0], feature: 'vamimi' },
   };
   const ORDER = Object.keys(SURFACES);
@@ -332,7 +332,7 @@
     chips:    { text: () => L('ghChips', 'Stats') },
     dates:    { text: () => L('ghDates', 'Show dates'),            single: true },
     tools:    { text: () => L('ghTools', 'Show shortcuts') },
-    vmLink:   { text: () => L('ghVmLink', 'Show VamimiAI') },
+    vmLink:   { text: () => L('ghVmLink', 'Show Diagrams') },
     diagram:  { text: () => L('ghDiagram', 'Diagram'),             icon: true },
   };
   const EYE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>';

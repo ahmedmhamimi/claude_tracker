@@ -22,8 +22,9 @@
  *      CFG.spotlightPages page loads. It ends for good when the button is
  *      used or the bubble is dismissed.
  *
- *   4. A permanent, quiet "VamimiAI - Text to diagrams" link under the
- *      TokenLens tools in the sidebar (and one in the toolbar popup).
+ *   4. A permanent, quiet "Diagrams - Text to diagrams" link under the
+ *      TokenLens tools in the sidebar (and one in the toolbar popup), to
+ *      vamimi.com/diagrams.
  *
  * HOW THE TEXT TRAVELS
  *   In the URL *fragment* (after "#"), which browsers never send to a server:
@@ -60,6 +61,7 @@
 
   const CFG = {
     appUrl: 'https://www.vamimi.com/',
+    diagramsUrl: 'https://www.vamimi.com/diagrams',  // the sidebar shortcut's target
     utm: { source: 'tokenlens', medium: 'extension' },
     minChars: 200,
     maxQuestionChars: 1500,
@@ -96,8 +98,8 @@
     '<path d="M6.5 8.5v2.5a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5V8.5"/><path d="M12 12.5v3"/></svg>';
   const icon = () => UI.svg(ICON);
 
-  function appUrl(campaign) {
-    const url = new URL(CFG.appUrl);
+  function appUrl(campaign, base) {
+    const url = new URL(base || CFG.appUrl);
     url.searchParams.set('utm_source', CFG.utm.source);
     url.searchParams.set('utm_medium', CFG.utm.medium);
     url.searchParams.set('utm_campaign', campaign || 'diagram_button');
@@ -735,10 +737,10 @@
 
   function makeLink() {
     const m = UI.mount('cts-vm-link', LINK_CSS);
-    const a = h('a', { href: appUrl('sidebar'), target: '_blank', rel: 'noopener', title: L('linkTip', 'Open VamimiAI, which turns text into diagrams (new tab)') });
+    const a = h('a', { href: appUrl('sidebar', CFG.diagramsUrl), target: '_blank', rel: 'noopener', title: L('linkTip', 'Open Diagrams on vamimi.com, which turns text into diagrams (new tab)') });
     const tile = h('span', { class: 'tile', 'aria-hidden': 'true' }); tile.appendChild(icon());
     const go = UI.svg('<svg class="go" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>');
-    a.append(tile, h('span', { class: 'txt' }, h('b', { text: 'VamimiAI' }), h('small', { text: L('linkSub', 'Text to diagrams') })), go);
+    a.append(tile, h('span', { class: 'txt' }, h('b', { text: 'Diagrams' }), h('small', { text: L('linkSub', 'Text to diagrams') })), go);
     m.root.appendChild(a);
     return m.host;
   }

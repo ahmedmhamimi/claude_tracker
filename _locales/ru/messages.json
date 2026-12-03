@@ -290,7 +290,7 @@
     "message": "Диаграмма"
   },
   "vm_linkTip": {
-    "message": "Открыть VamimiAI, который превращает текст в диаграммы (новая вкладка)"
+    "message": "Открыть vamimi.com/diagrams, который превращает текст в диаграммы (новая вкладка)"
   },
   "vm_linkSub": {
     "message": "Текст в диаграммы"
@@ -416,7 +416,7 @@
     "message": "Ярлыки боковой панели"
   },
   "ix_uiVmLink": {
-    "message": "Ссылка на VamimiAI в боковой панели"
+    "message": "Ссылка на Diagrams в боковой панели"
   },
   "ix_uiDiagram": {
     "message": "Кнопка «Диаграмма» у ответов"
@@ -449,7 +449,7 @@
     "message": "Показать ярлыки"
   },
   "ix_ghVmLink": {
-    "message": "Показать VamimiAI"
+    "message": "Показать Diagrams"
   },
   "ix_ghDiagram": {
     "message": "Диаграмма"
