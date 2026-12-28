@@ -110,9 +110,6 @@
   "popupOpenBtn": {
     "message": "Claudeを開く"
   },
-  "popupLoading": {
-    "message": "使用状況を読み込み中…"
-  },
   "popupNoWindow": {
     "message": "有効な枠がありません"
   },
@@ -214,93 +211,6 @@
   "fbThanksBody": {
     "message": "フォームを新しいタブで開きました。回答は一件ずつ人が読んでいます。"
   },
-  "vm_label": {
-    "message": "図解"
-  },
-  "vm_title": {
-    "message": "この返信を図にする（新しいタブで VamimiAI を開きます）"
-  },
-  "vm_opened": {
-    "message": "VamimiAI で開きました"
-  },
-  "vm_failed": {
-    "message": "VamimiAI を開けませんでした。もう一度お試しください"
-  },
-  "vm_prompt": {
-    "message": "これをわかりやすい図にしてください。内容に最も合う形式（フローチャート、タイムライン、マインドマップ、表、比較など）を選んでください。"
-  },
-  "vm_question": {
-    "message": "質問："
-  },
-  "vm_answer": {
-    "message": "回答："
-  },
-  "vm_trimmed": {
-    "message": "[この返信の残りは長すぎるため省略しました。]"
-  },
-  "vm_coach": {
-    "message": "新機能：この返信を図にできます"
-  },
-  "vm_dismiss": {
-    "message": "閉じる"
-  },
-  "vm_hint": {
-    "message": "Claude に何か質問してください。返信の下に {label} ボタンが表示されます。"
-  },
-  "vm_close": {
-    "message": "閉じる"
-  },
-  "vm_cta": {
-    "message": "ボタンを見る"
-  },
-  "vm_visit": {
-    "message": "vamimi.com を開く"
-  },
-  "vm_badge": {
-    "message": "TokenLens の開発者による新サービス"
-  },
-  "vm_annTitle": {
-    "message": "VamimiAI のご紹介"
-  },
-  "vm_annSub": {
-    "message": "テキストを図に変えるウェブサイトです。"
-  },
-  "vm_annBody": {
-    "message": "フローチャート、タイムライン、マインドマップ、表を、Claude のどの返信からでもワンクリックで。"
-  },
-  "vm_step1": {
-    "message": "Claude に何でも質問する"
-  },
-  "vm_step2": {
-    "message": "返信の下の {label} をクリック"
-  },
-  "vm_step3": {
-    "message": "返信が入力された状態で VamimiAI が開きます。送信を押せば図が完成します。"
-  },
-  "vm_privacy": {
-    "message": "VamimiAI で送信を押すまで、何も送信されません。"
-  },
-  "vm_demo1": {
-    "message": "返信"
-  },
-  "vm_demo2": {
-    "message": "ステップ"
-  },
-  "vm_demo3": {
-    "message": "図"
-  },
-  "vm_linkTip": {
-    "message": "テキストを図に変える vamimi.com/diagrams を開く（新しいタブ）"
-  },
-  "vm_linkSub": {
-    "message": "テキストを図に"
-  },
-  "vm_popupSub": {
-    "message": "Claude の返信を図に変える"
-  },
-  "featVamimi": {
-    "message": "図解ボタン（VamimiAI）"
-  },
   "vm_unavailShort": {
     "message": "このアカウントでは Claude が使用量を公開していません"
   },
@@ -313,66 +223,6 @@
   "vm_unavailPopup": {
     "message": "Claude が送信を再開すれば、TokenLens もすぐに表示します。"
   },
-  "vm_unlockFree": {
-    "message": "Pro を無料で解放"
-  },
-  "vm_unlockFreeTip": {
-    "message": "VamimiAI を開きます。読み込まれると Pro がずっと使えるようになります。"
-  },
-  "vm_popupSettings": {
-    "message": "設定：TokenLens の表示内容を選ぶ"
-  },
-  "vm_visitUnlock": {
-    "message": "または vamimi.com を開いて TokenLens Pro を無料で解放"
-  },
-  "vm_you": {
-    "message": "あなた"
-  },
-  "vm_chatPrompt": {
-    "message": "この会話をわかりやすい図にしてください。内容に最も合う形式（フローチャート、タイムライン、マインドマップ、表、比較など）を選んでください。"
-  },
-  "ix_vmUnlockBtn": {
-    "message": "VamimiAI で Pro を無料解放"
-  },
-  "ix_vmUnlockFine": {
-    "message": "TokenLens の開発者が作った、テキストを図にするサイト VamimiAI を開きます。読み込まれると Pro がずっと使えるようになります。"
-  },
-  "ix_freeWord": {
-    "message": "無料"
-  },
-  "ix_freeNote": {
-    "message": "ずっと。アカウント登録も支払いも不要です。"
-  },
-  "ix_unlockFreeBtn": {
-    "message": "Pro を無料で解放"
-  },
-  "ix_endedToastFree": {
-    "message": "Pro のお試し期間が終了しました。{saved} VamimiAI を一度開くだけで、Pro をずっと無料で使えます。"
-  },
-  "ix_freeNowToast": {
-    "message": "お知らせ：TokenLens Pro は無料になりました。VamimiAI を一度開くだけでずっと使えます。"
-  },
-  "ix_introToastFree": {
-    "message": "TokenLens Pro を {t} 日間お試しいただけます：すべてのチャットを検索・保存し、使用量の履歴をすべて確認できます。その後も VamimiAI を一度開けば無料のままです。"
-  },
-  "ix_vmUnlockedTitle": {
-    "message": "TokenLens Pro が解放されました"
-  },
-  "ix_vmUnlockedBody": {
-    "message": "VamimiAI をご覧いただきありがとうございます。TokenLens のすべての機能がずっと使えます。"
-  },
-  "ix_stVamimi": {
-    "message": "TokenLens Pro は有効です（VamimiAI で解放）。"
-  },
-  "ix_stKeepFree": {
-    "message": "Pro を無料で続ける"
-  },
-  "ix_mDiagram": {
-    "message": "このチャットを図にする"
-  },
-  "ix_mDiagramD": {
-    "message": "TokenLens の開発者による VamimiAI で"
-  },
   "ix_icOptions": {
     "message": "オプション"
   },
@@ -384,12 +234,6 @@
   },
   "ix_icBarColor": {
     "message": "バーの色"
-  },
-  "ix_icAll": {
-    "message": "すべての設定"
-  },
-  "ix_icHidden": {
-    "message": "を非表示にしました。TokenLens の設定からいつでも元に戻せます。"
   },
   "ix_icUndo": {
     "message": "元に戻す"
@@ -411,15 +255,6 @@
   },
   "ix_uiDates": {
     "message": "チャット名の横の日付"
-  },
-  "ix_uiTools": {
-    "message": "サイドバーのショートカット"
-  },
-  "ix_uiVmLink": {
-    "message": "サイドバーの Diagrams リンク"
-  },
-  "ix_uiDiagram": {
-    "message": "返信の図解ボタン"
   },
   "ix_uiLevel": {
     "message": "使用率でバーの色を変える"
@@ -445,19 +280,91 @@
   "ix_ghDates": {
     "message": "日付を表示"
   },
-  "ix_ghTools": {
-    "message": "ショートカットを表示"
-  },
-  "ix_ghVmLink": {
-    "message": "Diagrams を表示"
-  },
-  "ix_ghDiagram": {
-    "message": "図解"
-  },
   "ix_uiTips": {
     "message": "ホバー時の説明"
   },
-  "ix_uiTipsD": {
-    "message": "ポインターをしばらく置いたときに短い説明を表示"
+  "vm_waiting": {
+    "message": "Claude は返信ごとに使用量を送信します。次のメッセージの後、ここに表示されます。"
+  },
+  "aud_by": {
+    "message": "TokenLens の開発者より"
+  },
+  "aud_body": {
+    "message": "コードをスキャンするかリンクを開くと、メールアドレスを登録できます。リストはあなたのものです。"
+  },
+  "aud_company": {
+    "message": "お名前またはプロジェクト名"
+  },
+  "aud_perk": {
+    "message": "登録した人が受け取るもの（任意）"
+  },
+  "aud_cta": {
+    "message": "自分用に作る"
+  },
+  "aud_note": {
+    "message": "Vamimi Audience（英語）を開きます。無料で開始、カード不要。"
+  },
+  "aud_share": {
+    "message": "友だちに送るリンクをコピー"
+  },
+  "aud_copied": {
+    "message": "リンクをコピーしました"
+  },
+  "aud_no": {
+    "message": "今後表示しない"
+  },
+  "aud_hide": {
+    "message": "今はしない"
+  },
+  "aud_headline": {
+    "message": "つながりましょう"
+  },
+  "aud_how": {
+    "message": "スマホのカメラをコードに向けてください"
+  },
+  "aud_made_q": {
+    "message": "役に立つものを作りましたか？"
+  },
+  "aud_made_t": {
+    "message": "シェアして、メールアドレスを集めましょう"
+  },
+  "aud_made_p": {
+    "message": "時短ごはんレシピ20品"
+  },
+  "aud_list_q": {
+    "message": "自分のメールリストを作りませんか？"
+  },
+  "aud_list_t": {
+    "message": "QRコード1つで始められます"
+  },
+  "aud_list_p": {
+    "message": "毎週ひとつの短い物語"
+  },
+  "aud_launch_q": {
+    "message": "もうすぐ何かを公開しますか？"
+  },
+  "aud_launch_t": {
+    "message": "公開前にメールアドレスを集めましょう"
+  },
+  "aud_launch_p": {
+    "message": "いち早くお試しください"
+  },
+  "aud_talk_q": {
+    "message": "講演や授業の予定はありますか？"
+  },
+  "aud_talk_t": {
+    "message": "スキャンで資料を受け取ってもらえます"
+  },
+  "aud_talk_p": {
+    "message": "スライドとメモをお届け"
+  },
+  "aud_shop_q": {
+    "message": "お店やカフェを開いていますか？"
+  },
+  "aud_shop_t": {
+    "message": "来た人にリストへ登録してもらえます"
+  },
+  "aud_shop_p": {
+    "message": "新しいコーヒーをいち早くお知らせ"
   }
 }

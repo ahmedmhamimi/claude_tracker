@@ -63,6 +63,12 @@
     const reset = document.getElementById('ct-p-' + win + '-t');
     if (!box || !fill || !pctEl || !reset) return;
     if (window.CTS.quotaMode === 'none') return;   // quota.js shows dashes and explains
+    if (!window.CTS.known[win]) {
+      fill.style.width = '0%'; pctEl.textContent = '\u2014'; reset.textContent = '';
+      box.classList.remove('danger');
+      box.setAttribute('data-ct-tip', tr(win === '5h' ? 'quota5hLabel' : 'quota7dLabel'));
+      return;
+    }
     const now = Math.floor((Date.now() + (window.CTS.clockSkewMs || 0)) / 1000);
     const expired = ts != null && ts <= now;
     const pct = expired ? 0 : Math.max(0, Math.min(100, Math.round(util || 0)));
@@ -88,7 +94,7 @@
     // and marked "~" until confirmed). Never from default zeros. Waiting
     // for a live reading alone meant that on a weak connection the limit
     // simply never appeared.
-    const haveNumbers = !!window.CTS.dataReady || !!window.CTS.cacheReady;
+    const haveNumbers = window.CTS.known['5h'] || window.CTS.known['7d'];
     const rowEl = document.getElementById('ct-row');
     if (rowEl) rowEl.classList.toggle('ct-has-data', onChatPage && haveNumbers);
     if (!haveNumbers) return;
@@ -172,6 +178,54 @@
     || document.querySelector('nav.flex-col')
     || document.querySelector('[class*="sidebar"] nav')
     || document.querySelector('nav');
+  }
+
+  // ─── Keep the usage box clear ────────────────────────────────────────────
+  // The box is the first thing in the sidebar, where claude.ai (and other
+  // extensions) also float small controls: one of them used to sit on top of
+  // "5-Hour Limit". Whatever small foreign thing covers the top of the box
+  // for two looks in a row, the box moves down until it is clear, and moves
+  // back up once that thing is gone.
+  const MAX_PUSH = 72;
+  let _push = 0, _wanted = 0, _clearTick = 0;
+
+  function coversBox(el, box, area) {
+    if (!el || el.nodeType !== 1 || el === box || box.contains(el) || el.contains(box)) return null;
+    if (el.closest('[id^="ct-"], [id^="cts-"], [class^="cts-"], [role="tooltip"], [role="dialog"], [role="menu"], [data-radix-popper-content-wrapper]')) return null;
+    const r = el.getBoundingClientRect();
+    if (r.width < 4 || r.height < 4 || r.height > 56 || r.width > area.width * 0.9) return null;
+    if (r.right <= area.left + 1 || r.left >= area.right - 1 || r.bottom <= area.top + 1 || r.top >= area.top + 40) return null;
+    if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null;
+    return r;
+  }
+
+  function keepClear() {
+    if (++_clearTick % 2) return;
+    const box = document.getElementById('ct-quota');
+    const side = box && box.parentElement;
+    if (!side || box.classList.contains('sidebar-hidden')) return;
+    const now = box.getBoundingClientRect();
+    if (!now.width || side.scrollTop > 0) return;
+    // The push is padding inside the box, so its own top edge never moves.
+    const area = { left: now.left, right: now.right, width: now.width, top: now.top };
+    const found = new Set(side.querySelectorAll('button, a, kbd, [role="button"]'));
+    if (side.parentElement && side.parentElement !== document.body) side.parentElement.querySelectorAll('button, a, kbd, [role="button"]').forEach(el => found.add(el));
+    [document.body, document.documentElement].forEach(p => Array.from(p.children).forEach(el => found.add(el)));
+    for (let y = area.top + 4; y < area.top + 40; y += 10) {
+      for (let x = area.left + 6; x < area.right; x += 22) document.elementsFromPoint(x, y).forEach(el => found.add(el));
+    }
+    let bottom = 0;
+    // What sits below the box in the normal flow never counts: it moves with it.
+    found.forEach(el => {
+      if (box.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING && side.contains(el) && el.getBoundingClientRect().top >= now.bottom - 1) return;
+      const r = coversBox(el, box, area);
+      if (r) bottom = Math.max(bottom, r.bottom);
+    });
+    const want = bottom ? Math.min(MAX_PUSH, Math.ceil(bottom - area.top + 6)) : 0;
+    if (want !== _wanted) { _wanted = want; return; }      // seen once: wait for the next look
+    if (want === _push && box.style.paddingTop === (want ? want + 4 + 'px' : '')) return;
+    _push = want;
+    box.style.paddingTop = want ? want + 4 + 'px' : '';
   }
 
   // ─── Sidebar Observer ─────────────────────────────────────────────────────
@@ -640,10 +694,10 @@
     // already resolved by the time any real navigation settles, so the .then() fires
     // as a microtask with no perceptible delay.
     (window.CTS._storageReady || Promise.resolve()).then(() => {
-      if (window.CTS.current5hUtil > 0) {
+      if (window.CTS.known['5h']) {
         window.ClaudeTrackerUI.updateQuotaBars('5h', window.CTS.current5hUtil, window.CTS.targetTimestamps['5h']);
       }
-      if (window.CTS.current7dUtil > 0) {
+      if (window.CTS.known['7d']) {
         window.ClaudeTrackerUI.updateQuotaBars('7d', window.CTS.current7dUtil, window.CTS.targetTimestamps['7d']);
       }
     });
@@ -773,6 +827,7 @@
       tryInjectUI,
       applyAnalysis,
       updateInlineStats,
+      keepClear,
       injectSidebarDates,
       // Exported so quota.js's _tickUIHealthCheck can use the exact same
       // (post Aug-2026-redesign) sidebar detection instead of its own

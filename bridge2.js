@@ -5,9 +5,9 @@
  * to fetch from claude.ai, and keeps the MAIN world's copy of the feature
  * switches in step with chrome.storage.
  *
- * - CTS_Bus.on(type, fn) -> void: subscribe to 'usage' | 'analysis' | 'convraw' | 'convlist'
+ * - CTS_Bus.on(type, fn) -> void: subscribe to 'analysis' | 'convraw'
  * - CTS_Bus.ready() -> void: called once by boot.js after every module has subscribed; releases MAIN's queue
- * - CTS_Bus.request(type, data, timeoutMs) -> Promise<object>: ask MAIN for 'fetch-conv' / 'fetch-list'
+ * - CTS_Bus.request(type, data, timeoutMs) -> Promise<object>: ask MAIN for 'fetch-conv'
  * - CTS_Bus.saveSettings(patchFn) -> Promise<object>: read-modify-write cts_settings and notify MAIN
  * - CTS_Bus.getSettings() -> object: current cts_settings
  *

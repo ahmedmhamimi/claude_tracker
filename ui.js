@@ -47,7 +47,7 @@ window.ClaudeTrackerUI = (function () {
 
   // True while we have neither a cached nor a live usage reading to show.
   const isLoadingFirstReading = () =>
-    !window.CTS.dataReady && !(window.CTS.current5hUtil > 0 || window.CTS.current7dUtil > 0);
+    !window.CTS.dataReady && !(window.CTS.known['5h'] || window.CTS.known['7d']);
 
   // ─── CSS Themes ───────────────────────────────────────────────────────────
 
@@ -140,9 +140,7 @@ window.ClaudeTrackerUI = (function () {
   html[data-ct-off~="composer"] #ct-row,
   html[data-ct-off~="badges"] #ct-tq-badges > :not(.cts-ghost),
   html[data-ct-off~="chips"] .ct-chips,
-  html[data-ct-off~="dates"] .ct-chat-date,
-  html[data-ct-off~="tools"] #cts-sidebar-tools,
-  html[data-ct-off~="vmLink"] #cts-vm-link { display: none !important; }
+  html[data-ct-off~="dates"] .ct-chat-date { display: none !important; }
   html[data-ct-nolevel] [data-ct-level] { background-color: var(--ct-accent) !important; box-shadow: none !important; }
   `;
 
@@ -793,8 +791,8 @@ window.ClaudeTrackerUI = (function () {
     }
 
     // ─── User preferences (6.4) ───────────────────────────────────────────────
-    // Every surface can be switched off and the accent colour changed from the
-    // TokenLens menu > Settings. Settings arrive in this world through
+    // Every surface can be switched off and the accent colour changed from its
+    // own "⋯" menu (inline-controls.js). Settings arrive in this world through
     // CTS_Features (bridge dataset stamp + rpc-main pushes). Applied as
     //   <html data-ct-off="sidebar floating ...">   -> CSS hides those surfaces
     //   <html data-ct-nolevel>                      -> bars keep the accent colour
@@ -809,7 +807,7 @@ window.ClaudeTrackerUI = (function () {
       rose:   { light: '#C2416E', dark: '#F27BA4' },
       mono:   { light: '#3A3A38', dark: '#D8D6CF' },
     };
-    const SURFACES = ['sidebar', 'floating', 'composer', 'badges', 'chips', 'dates', 'tools', 'vmLink'];
+    const SURFACES = ['sidebar', 'floating', 'composer', 'badges', 'chips', 'dates'];
     let _prefsKey = '';
 
     function accentFor(dark) {
@@ -1774,19 +1772,21 @@ window.ClaudeTrackerUI = (function () {
         // Claude isn't sharing numbers with this account: quota.js owns the
         // dashes; never paint a 0% over them.
         if (window.CTS.quotaMode === 'none') { if (window.CTS_Quota && window.CTS_Quota.applyUnavailable) window.CTS_Quota.applyUnavailable(); return; }
-        // While the first real reading is pending, a 0 is just a default, not data.
-        if (pct === 0 && document.querySelector('[data-ct-loading]')) return;
-        if (pct > 0) document.querySelectorAll('[data-ct-loading]').forEach(el => el.removeAttribute('data-ct-loading'));
-        const fillEl = document.getElementById(`ct-fill-${win}`);
-        const barPct = document.getElementById(`ct-bar-pct-${win}`);
+        // Not told yet: a dash. "0%" is only ever painted for a window we know is at zero.
+        const known = window.CTS.known[win];
+        if (!known && document.querySelector('[data-ct-loading]')) return;
+        if (known) document.querySelectorAll('[data-ct-loading]').forEach(el => el.removeAttribute('data-ct-loading'));
+        const width = (known ? pct : 0) + '%', text = known ? pct + '%' : '\u2014';
         const level = pct >= 90 ? 'crit' : pct >= 75 ? 'warn' : 'ok';
-        if (fillEl) { fillEl.style.width = pct + '%'; fillEl.setAttribute('data-ct-level', level); }
-        if (barPct) barPct.textContent  = pct + '%';
-
-        const tFill = document.getElementById(`ct-tq-fill-${win}`);
-        const tPct  = document.getElementById(`ct-tq-pct-${win}`);
-        if (tFill) { tFill.style.width = pct + '%'; tFill.setAttribute('data-ct-level', level); }
-        if (tPct)  tPct.textContent  = pct + '%';
+        [`ct-fill-${win}`, `ct-tq-fill-${win}`].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) { el.style.width = width; el.setAttribute('data-ct-level', level); el.toggleAttribute('data-ct-empty', !known); }
+        });
+        [`ct-bar-pct-${win}`, `ct-tq-pct-${win}`].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && el.textContent !== text) el.textContent = text;
+        });
+        if (!known) [`ct-tr${win}`, `ct-tq-tr-${win}`].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = id.startsWith('ct-tr') ? '\u2014' : ''; });
       },
 
       buildToolbarQuota() {

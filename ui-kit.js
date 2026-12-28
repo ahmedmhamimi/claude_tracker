@@ -1,14 +1,14 @@
 /**
  * Shared UI toolkit for the 6.0 surfaces (ISOLATED world). Everything is drawn
- * in shadow roots using theme.js tokens plus palette/density overrides, and is
+ * in shadow roots using theme.js tokens plus palette overrides, and is
  * built with createElement/textContent only: conversation text is untrusted and
  * is never parsed as HTML.
  *
  * - CTS_UI.T(key, subs?) -> string: chrome.i18n lookup, falls back to the key
  * - CTS_UI.h(tag, props, ...children) -> Element: props {class, text, on:{evt:fn}, any attribute}
  * - CTS_UI.svg(string) -> Element: parses chart SVG with DOMParser (no innerHTML)
- * - CTS_UI.mount(id, extraCss) -> {host, root}: closed shadow root on documentElement with tokens, palette, density
- * - CTS_UI.applyLook(host) -> void: palette/density/reduced-motion from settings; custom palette/density only while the plan includes 'themes' (Pro)
+ * - CTS_UI.mount(id, extraCss) -> {host, root}: closed shadow root on documentElement with tokens and palette
+ * - CTS_UI.applyLook(host) -> void: palette and accent colour from settings
  * - CTS_UI.PALETTES, CTS_UI.contrast(fg, bg) -> number (WCAG ratio)
  * - CTS_UI.toast({text, actions:[{label,onClick}], timeoutMs, id}) -> boolean: never stacks; false if another toast is showing
  * - CTS_UI.isCalm() -> boolean: not typing in the composer and no reply streaming
@@ -72,7 +72,6 @@
 
   const BASE_CSS = `
     :host { all: initial; font-family: var(--sans); color: var(--text); font-size: 13px; line-height: 1.45; --pad: 12px; --gap: 10px; }
-    :host([data-density="compact"]) { --pad: 8px; --gap: 6px; font-size: 12px; }
     *, *::before, *::after { box-sizing: border-box; }
     button, input, select, textarea { font: inherit; color: inherit; }
     :focus-visible { outline: 2px solid var(--btn); outline-offset: 2px; }
@@ -95,18 +94,16 @@
     ${paletteCss}
   `;
 
-  // Colours and density are free for everyone since 6.4 (no Pro gate).
   // 'custom' takes the person's own accent (theme.accent, '#rrggbb') and picks
   // a readable text colour for buttons from its contrast.
   const HEX = /^#[0-9a-f]{6}$/i;
   function applyLook(host) {
     const f = window.CTS_Features;
-    const p = f.getSetting('theme.palette', 'auto'), d = f.getSetting('theme.density', 'regular');
+    const p = f.getSetting('theme.palette', 'auto');
     const on = f.isEnabled('themes');
     const hex = String(f.getSetting('theme.accent', '') || '');
     const custom = p === 'custom' && HEX.test(hex);
     host.setAttribute('data-palette', on && PALETTES[p] ? p : 'warm');
-    host.setAttribute('data-density', on && d === 'compact' ? 'compact' : 'regular');
     ['--btn', '--btn-hover', '--accent', '--on-btn'].forEach(v => host.style.removeProperty(v));
     if (custom) {
       host.style.setProperty('--btn', hex);

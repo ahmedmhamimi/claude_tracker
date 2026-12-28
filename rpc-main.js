@@ -1,8 +1,9 @@
 /**
- * MAIN-world fetcher for the user-started bulk jobs (export, index my history).
+ * MAIN-world fetcher for one conversation at a time (Save this chat, Continue
+ * in a new chat).
  * Only the MAIN world holds claude.ai's captured auth headers, so it makes the
- * requests on behalf of the ISOLATED world. It answers only two request
- * types, only for claude.ai URLs built by CTS_Endpoints.buildUrl, one at a
+ * requests on behalf of the ISOLATED world. It answers only one request
+ * type, only for claude.ai URLs built by CTS_Endpoints.buildUrl, one at a
  * time, at most one every 800 ms and 60 per minute, so a page script that
  * fires the same events gains nothing it could not do with its own session.
  * Also receives the settings mirror used by features.js in this world.
@@ -50,8 +51,6 @@
     const E = window.CTS_Endpoints;
     chain = chain.then(() => throttled(() => {
       if (m.t === 'fetch-conv') return get(E.buildUrl('conv', { org: S.orgId, id: m.d.convId }));
-      if (m.t === 'fetch-list') return get(E.buildUrl('convList', { org: S.orgId }));
-      if (m.t === 'fetch-usage') return get(E.buildUrl('usage', { org: S.orgId }));
       return { status: 0, json: null, error: 'unsupported' };
     })).then(r => window.CTS_Hooks.sendRaw('fetch-res', m.id, r)).catch(() => {});
   }

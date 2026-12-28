@@ -110,9 +110,6 @@
   "popupOpenBtn": {
     "message": "打开 Claude"
   },
-  "popupLoading": {
-    "message": "正在加载用量…"
-  },
   "popupNoWindow": {
     "message": "暂无活动窗口"
   },
@@ -214,93 +211,6 @@
   "fbThanksBody": {
     "message": "表单已在新标签页打开。每一条回答都有真人阅读。"
   },
-  "vm_label": {
-    "message": "图表"
-  },
-  "vm_title": {
-    "message": "把这条回复变成图表（在新标签页中打开 VamimiAI）"
-  },
-  "vm_opened": {
-    "message": "已在 VamimiAI 中打开"
-  },
-  "vm_failed": {
-    "message": "无法打开 VamimiAI，请重试"
-  },
-  "vm_prompt": {
-    "message": "把这些内容变成清晰的图表。请为内容选择最合适的类型（流程图、时间线、思维导图、表格、对比图等）。"
-  },
-  "vm_question": {
-    "message": "问题："
-  },
-  "vm_answer": {
-    "message": "回答："
-  },
-  "vm_trimmed": {
-    "message": "[此回复的其余部分过长，已截断。]"
-  },
-  "vm_coach": {
-    "message": "新功能：把这条回复变成图表"
-  },
-  "vm_dismiss": {
-    "message": "关闭"
-  },
-  "vm_hint": {
-    "message": "先向 Claude 提个问题，回复下方就会出现“{label}”按钮。"
-  },
-  "vm_close": {
-    "message": "关闭"
-  },
-  "vm_cta": {
-    "message": "带我看看按钮"
-  },
-  "vm_visit": {
-    "message": "或访问 vamimi.com"
-  },
-  "vm_badge": {
-    "message": "TokenLens 作者的新作品"
-  },
-  "vm_annTitle": {
-    "message": "认识 VamimiAI"
-  },
-  "vm_annSub": {
-    "message": "一个把文字变成图表的网站。"
-  },
-  "vm_annBody": {
-    "message": "流程图、时间线、思维导图和表格，一键从任意 Claude 回复生成。"
-  },
-  "vm_step1": {
-    "message": "向 Claude 提任何问题"
-  },
-  "vm_step2": {
-    "message": "点击回复下方的“{label}”"
-  },
-  "vm_step3": {
-    "message": "VamimiAI 会打开并填好回复，点击发送即可得到图表。"
-  },
-  "vm_privacy": {
-    "message": "在你于 VamimiAI 点击发送之前，不会发送任何内容。"
-  },
-  "vm_demo1": {
-    "message": "回复"
-  },
-  "vm_demo2": {
-    "message": "步骤"
-  },
-  "vm_demo3": {
-    "message": "图表"
-  },
-  "vm_linkTip": {
-    "message": "打开 vamimi.com/diagrams，把文字变成图表（新标签页）"
-  },
-  "vm_linkSub": {
-    "message": "把文字变成图表"
-  },
-  "vm_popupSub": {
-    "message": "把任意 Claude 回复变成图表"
-  },
-  "featVamimi": {
-    "message": "图表按钮（VamimiAI）"
-  },
   "vm_unavailShort": {
     "message": "Claude 未提供此账号的用量数据"
   },
@@ -313,66 +223,6 @@
   "vm_unavailPopup": {
     "message": "一旦 Claude 提供，TokenLens 会立即重新显示。"
   },
-  "vm_unlockFree": {
-    "message": "免费解锁 Pro"
-  },
-  "vm_unlockFreeTip": {
-    "message": "打开 VamimiAI，页面加载后即可永久解锁 Pro。"
-  },
-  "vm_popupSettings": {
-    "message": "设置：选择 TokenLens 显示的内容"
-  },
-  "vm_visitUnlock": {
-    "message": "或访问 vamimi.com，免费解锁 TokenLens Pro"
-  },
-  "vm_you": {
-    "message": "你"
-  },
-  "vm_chatPrompt": {
-    "message": "把这段对话变成清晰的图表。请选择最合适的类型（流程图、时间线、思维导图、表格、对比图等）。"
-  },
-  "ix_vmUnlockBtn": {
-    "message": "通过 VamimiAI 免费解锁 Pro"
-  },
-  "ix_vmUnlockFine": {
-    "message": "打开 VamimiAI——TokenLens 作者做的一个把文字变成图表的网站。页面加载后即永久解锁 Pro。"
-  },
-  "ix_freeWord": {
-    "message": "免费"
-  },
-  "ix_freeNote": {
-    "message": "永久。无需账号，无需付款。"
-  },
-  "ix_unlockFreeBtn": {
-    "message": "免费解锁 Pro"
-  },
-  "ix_endedToastFree": {
-    "message": "你的 Pro 试用已结束。{saved}访问一次 VamimiAI，即可永久免费保留 Pro。"
-  },
-  "ix_freeNowToast": {
-    "message": "好消息：TokenLens Pro 现在免费了。访问一次 VamimiAI 即可永久解锁。"
-  },
-  "ix_introToastFree": {
-    "message": "TokenLens Pro 已开启 {t} 天：搜索所有聊天、全部保存，并查看完整的用量历史。之后访问一次 VamimiAI 即可继续免费使用。"
-  },
-  "ix_vmUnlockedTitle": {
-    "message": "TokenLens Pro 已解锁"
-  },
-  "ix_vmUnlockedBody": {
-    "message": "感谢你看看 VamimiAI。现在 TokenLens 的全部功能都永久属于你。"
-  },
-  "ix_stVamimi": {
-    "message": "TokenLens Pro 已启用（通过 VamimiAI 解锁）。"
-  },
-  "ix_stKeepFree": {
-    "message": "免费保留 Pro"
-  },
-  "ix_mDiagram": {
-    "message": "把这个聊天变成图表"
-  },
-  "ix_mDiagramD": {
-    "message": "使用 TokenLens 作者的 VamimiAI"
-  },
   "ix_icOptions": {
     "message": "选项"
   },
@@ -384,12 +234,6 @@
   },
   "ix_icBarColor": {
     "message": "进度条颜色"
-  },
-  "ix_icAll": {
-    "message": "全部设置"
-  },
-  "ix_icHidden": {
-    "message": "已隐藏。可随时在 TokenLens 设置中重新开启。"
   },
   "ix_icUndo": {
     "message": "撤销"
@@ -411,15 +255,6 @@
   },
   "ix_uiDates": {
     "message": "聊天标题旁的日期"
-  },
-  "ix_uiTools": {
-    "message": "侧边栏快捷按钮"
-  },
-  "ix_uiVmLink": {
-    "message": "侧边栏的 Diagrams 链接"
-  },
-  "ix_uiDiagram": {
-    "message": "回复上的图表按钮"
   },
   "ix_uiLevel": {
     "message": "按用量给进度条着色"
@@ -445,19 +280,91 @@
   "ix_ghDates": {
     "message": "显示日期"
   },
-  "ix_ghTools": {
-    "message": "显示快捷按钮"
-  },
-  "ix_ghVmLink": {
-    "message": "显示 Diagrams"
-  },
-  "ix_ghDiagram": {
-    "message": "图表"
-  },
   "ix_uiTips": {
     "message": "悬停说明"
   },
-  "ix_uiTipsD": {
-    "message": "指针停留在某处时显示简短说明"
+  "vm_waiting": {
+    "message": "Claude 会随每次回复发送用量。您发出下一条消息后，这里就会显示。"
+  },
+  "aud_by": {
+    "message": "来自 TokenLens 的开发者"
+  },
+  "aud_body": {
+    "message": "别人扫描您的二维码或打开链接，留下邮箱。名单归您。"
+  },
+  "aud_company": {
+    "message": "您的名字或项目"
+  },
+  "aud_perk": {
+    "message": "对方能得到什么（选填）"
+  },
+  "aud_cta": {
+    "message": "制作我的"
+  },
+  "aud_note": {
+    "message": "将打开 Vamimi Audience。免费开始，无需银行卡。"
+  },
+  "aud_share": {
+    "message": "复制链接发给朋友"
+  },
+  "aud_copied": {
+    "message": "链接已复制"
+  },
+  "aud_no": {
+    "message": "不再显示"
+  },
+  "aud_hide": {
+    "message": "以后再说"
+  },
+  "aud_headline": {
+    "message": "保持联系"
+  },
+  "aud_how": {
+    "message": "用手机相机扫描二维码"
+  },
+  "aud_made_q": {
+    "message": "做了实用的东西？"
+  },
+  "aud_made_t": {
+    "message": "分享出去，同时留住邮箱"
+  },
+  "aud_made_p": {
+    "message": "获取我的 20 道快手晚餐"
+  },
+  "aud_list_q": {
+    "message": "想要自己的邮件列表吗？"
+  },
+  "aud_list_t": {
+    "message": "从一个二维码开始"
+  },
+  "aud_list_p": {
+    "message": "每周一个短故事"
+  },
+  "aud_launch_q": {
+    "message": "快要发布新东西了？"
+  },
+  "aud_launch_t": {
+    "message": "在发布前收集邮箱"
+  },
+  "aud_launch_p": {
+    "message": "抢先试用"
+  },
+  "aud_talk_q": {
+    "message": "要做演讲或上课吗？"
+  },
+  "aud_talk_t": {
+    "message": "扫码即可领取幻灯片"
+  },
+  "aud_talk_p": {
+    "message": "获取幻灯片和笔记"
+  },
+  "aud_shop_q": {
+    "message": "开店、咖啡馆或摆摊？"
+  },
+  "aud_shop_t": {
+    "message": "让到访的人加入您的名单"
+  },
+  "aud_shop_p": {
+    "message": "抢先了解新品咖啡"
   }
 }

@@ -38,7 +38,7 @@
     'cacheTip', 'uncachedText', 'chipCachedTip', 'chipLatTip',
     'chipMaxedTip', 'chipOutTip', 'chipSpdTip', 'msgQuotaTip',
     'whatsNewBadge', 'whatsNewTitle', 'whatsNewBody',
-    'vm_unavailShort', 'vm_unavailTip',
+    'vm_unavailShort', 'vm_unavailTip', 'vm_waiting',
   ];
 
   const msgs = {};

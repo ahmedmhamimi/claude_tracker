@@ -2,7 +2,8 @@
  * Quota UI synchronisation: maps raw API utilisation data to DOM progress bars
  * and drives countdown timers for the 5h and 7d reset windows.
  *
- * - CTS_Quota.syncQuotaUI(limits) -> void: ingests {5h, 7d} utilization objects, updates all bar elements
+ * - CTS_Quota.syncQuotaUI(readings) -> void: shows and stores {5h, 7d} readings chosen by usage-core.js
+ * - CTS_Quota.recall(org) -> void: shows that account's last numbers if their windows are still open
  * - CTS_Quota.startCountdownTick() -> void: starts the 1 s interval that updates reset countdowns and speed pill
  */
 
@@ -22,6 +23,7 @@
     [data-ct-stale="1"] .ct-tq-pct::after,
     [data-ct-stale="1"] .ct-bar-pct::after,
     [data-ct-stale="1"] [id^="ct-p-"][id$="-pct"]::after { content: "\\00a0~"; opacity: .7; }
+    .ct-progress-fill[data-ct-empty], .ct-tq-fill[data-ct-empty] { width: 0% !important; transition: none !important; }
     [data-ct-stale="1"] .ct-tq-fill,
     [data-ct-stale="1"] .ct-progress-fill,
     [data-ct-stale="1"] [id^="ct-p-"][id$="-fill"] { opacity: .6; }
@@ -93,7 +95,16 @@
     }
     const box = document.getElementById('ct-quota');
     let note = box && box.querySelector('.ct-unavail-note');
+    // /usage answered with nothing and no reply has told us yet (Free plan): say what brings the numbers.
+    const waiting = !on && !!window.CTS._blank && !window.CTS.known['5h'] && !window.CTS.known['7d'];
+    if (waiting && box) {
+      const text = tr('vm_waiting', 'Claude sends your usage with each reply. It shows here after your next message.');
+      if (!note) { note = document.createElement('div'); note.className = 'ct-unavail-note'; box.appendChild(note); }
+      if (note.textContent !== text) { note.textContent = text; note.removeAttribute('data-ct-tip'); }
+      return;
+    }
     if (!on) { if (note) note.remove(); return; }
+    if (note && !note.hasAttribute('data-ct-tip')) { note.remove(); note = null; }
     const tip = tr('vm_unavailTip', 'Claude is not sending usage numbers for this account right now, so TokenLens cannot show your limits. Everything else still works, and the numbers come back on their own if Claude starts sending them again.');
     UNAVAIL_PCT.forEach(id => { const el = document.getElementById(id); if (el && el.textContent !== '\u2014') el.textContent = '\u2014'; });
     UNAVAIL_FILL.forEach(id => { const el = document.getElementById(id); if (el && el.style.width !== '0%') el.style.width = '0%'; });
@@ -110,125 +121,69 @@
 
   // ─── Quota Sync ───────────────────────────────────────────────────────────
 
-  // Turn a raw utilization value into a 0..1 fraction.
-  //
-  // scale 'pct'  - /api/organizations/<id>/usage. It ALWAYS reports a
-  //                percentage (0-100): 1.0 means 1%, not 100%.
-  // scale 'frac' - already a 0..1 fraction.
-  // scale 'auto' - the SSE message_limit event, whose scale is not
-  //                documented: >1 is a percentage, <1 a fraction, and
-  //                exactly 1 is ambiguous (1% or 100%) -> null, so the caller
-  //                waits for the /usage reading instead of guessing.
-  //
-  // Guessing the scale from the value used to be done for every source,
-  // and that was the "new session shows 100%" bug: the first message of a
-  // fresh 5h window reads 1.0 (= 1%) on /usage, which was read as 100% and
-  // also tripped isLimitHit, so the bar sat at 100% until usage reached 2-3%.
-  function toFraction(v, scale) {
-    v = Number(v);
-    if (!isFinite(v) || v < 0) return null;
-    if (scale === 'pct') return Math.min(1, v / 100);
-    if (scale === 'frac') return Math.min(1, v);
-    if (v === 1) return null;
-    return Math.min(1, v > 1 ? v / 100 : v);
-  }
-
-  function syncQuotaUI(limits) {
-    if (!limits) return;
-    // A real reading has arrived: stop showing the loading state, even if the
-    // account has no active window yet (a brand-new user legitimately sits at 0%).
-    window.CTS.dataReady = true;
-
+  // readings: {'5h'|'7d': {util: 0..1, reset}}, already chosen by usage-core.js.
+  // A window that is missing here keeps the number it has.
+  function syncQuotaUI(readings) {
+    if (!readings) return;
+    const c = window.CTS;
+    c.dataReady = true;
     ['5h', '7d'].forEach(win => {
-      const d = limits[win];
-      if (!d || d.utilization == null) return;
-
-      let raw = toFraction(d.utilization, d.scale || 'auto');
-      if (raw == null) return;
-      // /usage is the authoritative source: a reading below 100% there means
-      // the limit is not hit, whatever an earlier stream event suggested.
-      if (win === '5h' && d.scale === 'pct' && raw < 1) window.CTS.isLimitHit = false;
-      if (win === '5h' && d.scale === 'pct' && raw >= 1) window.CTS.isLimitHit = true;
-      // isLimitHit is meant to hold the 5h bar at 100% only up until the real
-      // reset time passes — not indefinitely. Cross-checking against the
-      // known reset timestamp here means a stuck flag (tab backgrounded
-      // through the rollover, timer throttled, etc.) can no longer make this
-      // function discard genuinely fresh, correct data from every periodic
-      // fetch forever: once real time has passed the reset, we trust the
-      // freshly-fetched utilization instead of the flag.
-      const knownReset5h = window.CTS.targetTimestamps['5h'];
-      if (knownReset5h && knownReset5h <= nowSec()) {
-        window.CTS.isLimitHit = false;
-      }
-      if (window.CTS.isLimitHit && win === '5h') raw = 1;
-
-      const pct = Math.round(raw * 100);
-      let ts = d.resetsAt;
-      if (typeof ts === 'string') ts = /^\d+(\.\d+)?$/.test(ts) ? Number(ts) : Math.floor(Date.parse(ts) / 1000);
-      if (typeof ts === 'number' && ts > 1e12) ts = Math.floor(ts / 1000);   // epoch milliseconds
-      if (typeof ts === 'number' && ts > 0 && ts < 1e9) ts = null;           // not a plausible epoch
-      if (ts && !isNaN(ts)) window.CTS.targetTimestamps[win] = ts;
-
-      if (win === '5h') {
-        window.CTS.current5hUtil = pct;
-        // Mirrors the 7d sessionStorage cache below so a fresh document load
-        // (new tab, reload, full navigation) has an instant, synchronous
-        // value to paint before the async chrome.storage.local restore
-        // (bridge.js) resolves. See state.js's restore comment for why this
-        // matters — 5h previously had no such fast-path at all.
-        // Also mirror the reset timestamp alongside it: state.js's sync
-        // restore needs this to know whether the cached % is still valid
-        // for the window it was captured in, or belongs to one that has
-        // already rolled over.
-        try {
-          sessionStorage.setItem('cts_5h_util', String(pct));
-          localStorage.setItem('cts_global_5h_util', String(pct));
-          if (ts && !isNaN(ts)) {
-            sessionStorage.setItem('cts_ts_5h', String(ts));
-            localStorage.setItem('cts_global_ts_5h', String(ts));
-          }
-        } catch (_) {}
-      }
-      if (win === '7d') {
-        window.CTS.current7dUtil = pct;
-        try {
-          sessionStorage.setItem('cts_7d_util', String(pct));
-          localStorage.setItem('cts_global_7d_util', String(pct));
-          if (ts && !isNaN(ts)) {
-            sessionStorage.setItem('cts_ts_7d', String(ts));
-            localStorage.setItem('cts_global_ts_7d', String(ts));
-          }
-        } catch (_) {}
-      }
-
-      window.ClaudeTrackerUI.updateQuotaBars(win, pct, ts);
+      const d = readings[win];
+      if (!d || typeof d.util !== 'number') return;
+      const pct = Math.round(d.util * 100);
+      c.known[win] = true;
+      c.targetTimestamps[win] = d.reset || null;
+      c[win === '5h' ? 'current5hUtil' : 'current7dUtil'] = pct;
+      // Synchronous copy, so the next page load paints before chrome.storage answers (state.js).
+      try {
+        sessionStorage.setItem('cts_' + win + '_util', String(pct));
+        localStorage.setItem('cts_global_' + win + '_util', String(pct));
+        if (d.reset) { sessionStorage.setItem('cts_ts_' + win, String(d.reset)); localStorage.setItem('cts_global_ts_' + win, String(d.reset)); }
+        else { sessionStorage.removeItem('cts_ts_' + win); localStorage.removeItem('cts_global_ts_' + win); }
+      } catch (_) {}
     });
+    c._blank = false;
 
-    // Persist so navigating to a new chat restores bars immediately without
-    // waiting for the next fetch/SSE event. Tagging with orgId lets a later
-    // account switch detect that this snapshot belongs to a different
-    // account and discard it instead of leaking stale numbers across accounts.
-    // Skip the write when nothing changed (saves a cross-world message and a
-    // chrome.storage write on every poll — matters on weak machines).
+    // Persist so a new chat or tab restores the bars at once. Tagged with the
+    // org, so another account never sees it. Skipped when nothing changed.
     const snap = {
-      cts_5h_util: window.CTS.current5hUtil,
-      cts_7d_util: window.CTS.current7dUtil,
-      cts_ts_5h:   window.CTS.targetTimestamps['5h'],
-      cts_ts_7d:   window.CTS.targetTimestamps['7d'],
-      cts_org_id:  window.CTS.orgId || null,
+      cts_5h_util: c.known['5h'] ? c.current5hUtil : null,
+      cts_7d_util: c.known['7d'] ? c.current7dUtil : null,
+      cts_ts_5h:   c.targetTimestamps['5h'],
+      cts_ts_7d:   c.targetTimestamps['7d'],
+      cts_org_id:  c.orgId || null,
     };
     const snapKey = JSON.stringify(snap);
     if (snapKey !== _lastSnapKey) {
       _lastSnapKey = snapKey;
       window.CTS_StorageSet(snap);
+      remember(snap);
     }
 
-    // A live reading just landed: whatever was on screen is no longer a
-    // stale cached snapshot.
-    window.CTS.cacheReady = false;
+    c.cacheReady = false;
     setStale(false);
+    applyUnavailable();
     window.ClaudeTrackerUI.markReady();
-    if (window.CTS_Hooks) window.CTS_Hooks.emit('usage');
+  }
+
+  // The last numbers of the few accounts used in this browser, so switching
+  // back to one does not start from nothing (on Free, only a reply brings them).
+  const ORGS_KEY = 'cts_by_org';
+  const readOrgs = () => { try { return JSON.parse(localStorage.getItem(ORGS_KEY)) || {}; } catch (_) { return {}; } };
+  function remember(snap) {
+    if (!snap.cts_org_id) return;
+    const all = readOrgs();
+    delete all[snap.cts_org_id];
+    all[snap.cts_org_id] = [snap.cts_5h_util, snap.cts_ts_5h, snap.cts_7d_util, snap.cts_ts_7d];
+    Object.keys(all).slice(0, -5).forEach(k => delete all[k]);
+    try { localStorage.setItem(ORGS_KEY, JSON.stringify(all)); } catch (_) {}
+  }
+  function recall(org) {
+    const r = readOrgs()[org];
+    if (!Array.isArray(r)) return;
+    const pick = (pct, ts) => (typeof pct === 'number' && ts > nowSec() ? { util: pct / 100, reset: ts } : null);
+    const got = { '5h': pick(r[0], r[1]), '7d': pick(r[2], r[3]) };
+    if (got['5h'] || got['7d']) syncQuotaUI(got);
   }
 
   // Forget the last persisted snapshot so the next reading is always written
@@ -255,7 +210,7 @@
       _tickUIHealthCheck();
       applyStaleAttrs();
       applyUnavailable();
-      if (window.CTS_Content) window.CTS_Content.updateInlineStats();
+      if (window.CTS_Content) { window.CTS_Content.updateInlineStats(); window.CTS_Content.keepClear(); }
     }, 1000);
   }
 
@@ -370,6 +325,7 @@
           // until the (possibly slow or failing) fetch resolves.
           const key = win === '5h' ? '5h' : '7d';
           window.CTS[win === '5h' ? 'current5hUtil' : 'current7dUtil'] = 0;
+          window.CTS.known[win] = true;
           try {
             sessionStorage.setItem('cts_' + key + '_util', '0');
             localStorage.setItem('cts_global_' + key + '_util', '0');
@@ -449,6 +405,7 @@
     startCountdownTick,
     setStale,
     resetSnapshot,
+    recall,
     nowSec,
   };
 

@@ -11,6 +11,7 @@
  *   activeResetTriggers object         — {5h, 7d} debounce flags for reset polls
  *   current5hUtil      number          — latest 5h utilization % (0–100)
  *   current7dUtil      number          — latest 7d utilization % (0–100)
+ *   known              object          — {5h, 7d}: whether that window's number is a real one (see usage-core.js); if not, a dash is shown
  *   isLimitHit         boolean         — whether the 5h limit has been reached
  *   dataReady          boolean         — whether a real usage reading has landed (until then the bars show a loading state, not 0%)
  *   preMessage5hUtil   number|null     — 5h util % captured at message_start, before this turn's usage lands
@@ -57,6 +58,7 @@ root.CTS = {
   activeResetTriggers: { '5h': false, '7d': false },
   current5hUtil:       0,
   current7dUtil:       0,
+  known:               { '5h': false, '7d': false },   // has anyone told us this window's number? false = show a dash, never 0%
   isLimitHit:          false,
   quotaMode:           'unknown',   // 'unknown' | 'live' | 'none' (see network.js setQuotaMode)
   dataReady:           false, // true once a real usage reading (not a default 0) has landed
@@ -134,7 +136,7 @@ try {
   const _5hExpired = !isNaN(_5hTs) && _5hTs <= Math.floor(Date.now() / 1000);
   if (!_5hExpired) {
     const _5h = sessionStorage.getItem('cts_5h_util') || localStorage.getItem('cts_global_5h_util');
-    if (_5h !== null) { root.CTS.current5hUtil = parseInt(_5h, 10) || 0; root.CTS.cacheReady = true; }
+    if (_5h > 0 || (_5h !== null && !isNaN(_5hTs))) { root.CTS.current5hUtil = parseInt(_5h, 10) || 0; root.CTS.known['5h'] = root.CTS.cacheReady = true; }
   }
 } catch (_) {}
 try {
@@ -142,7 +144,7 @@ try {
   const _7dExpired = !isNaN(_7dTs) && _7dTs <= Math.floor(Date.now() / 1000);
   if (!_7dExpired) {
     const _7d = sessionStorage.getItem('cts_7d_util') || localStorage.getItem('cts_global_7d_util');
-    if (_7d !== null) { root.CTS.current7dUtil = parseInt(_7d, 10) || 0; root.CTS.cacheReady = true; }
+    if (_7d > 0 || (_7d !== null && !isNaN(_7dTs))) { root.CTS.current7dUtil = parseInt(_7d, 10) || 0; root.CTS.known['7d'] = root.CTS.cacheReady = true; }
   }
 } catch (_) {}
 
@@ -191,14 +193,15 @@ root.CTS._storageReady = new Promise(resolve => {
         const sevenDExpired = items.cts_ts_7d != null && items.cts_ts_7d <= nowSec;
 
         if (!fiveHExpired) {
-          if (items.cts_5h_util != null) { root.CTS.current5hUtil = items.cts_5h_util; root.CTS.cacheReady = true; }
+          // A bare 0 with no reset time is what 6.4 wrote over good numbers: not a reading.
+          if (items.cts_5h_util > 0 || (items.cts_5h_util === 0 && items.cts_ts_5h != null)) { root.CTS.current5hUtil = items.cts_5h_util; root.CTS.known['5h'] = root.CTS.cacheReady = true; }
           if (items.cts_ts_5h  != null) root.CTS.targetTimestamps['5h'] = items.cts_ts_5h;
-        }
+        } else root.CTS.known['5h'] = true;   // that window ended and nothing has been used since: a real 0%
         // bridge wins over sessionStorage for 7d since it survives new tabs
         if (!sevenDExpired) {
-          if (items.cts_7d_util != null) { root.CTS.current7dUtil = items.cts_7d_util; root.CTS.cacheReady = true; }
+          if (items.cts_7d_util > 0 || (items.cts_7d_util === 0 && items.cts_ts_7d != null)) { root.CTS.current7dUtil = items.cts_7d_util; root.CTS.known['7d'] = root.CTS.cacheReady = true; }
           if (items.cts_ts_7d  != null) root.CTS.targetTimestamps['7d'] = items.cts_ts_7d;
-        }
+        } else root.CTS.known['7d'] = true;
 
         // Remember which account this cached snapshot belongs to. It was
         // painted speculatively (to avoid a 0% flash) before we know which

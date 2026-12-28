@@ -110,9 +110,6 @@
   "popupOpenBtn": {
     "message": "Buka Claude"
   },
-  "popupLoading": {
-    "message": "Memuat penggunaan Anda…"
-  },
   "popupNoWindow": {
     "message": "Tidak ada jendela aktif"
   },
@@ -214,93 +211,6 @@
   "fbThanksBody": {
     "message": "Formulirnya terbuka di tab baru. Setiap jawaban dibaca oleh orang sungguhan."
   },
-  "vm_label": {
-    "message": "Diagram"
-  },
-  "vm_title": {
-    "message": "Ubah balasan ini menjadi diagram (membuka VamimiAI di tab baru)"
-  },
-  "vm_opened": {
-    "message": "Dibuka di VamimiAI"
-  },
-  "vm_failed": {
-    "message": "Tidak bisa membuka VamimiAI. Coba lagi"
-  },
-  "vm_prompt": {
-    "message": "Ubah ini menjadi diagram yang jelas. Pilih jenis yang paling cocok (diagram alir, linimasa, peta pikiran, tabel, perbandingan, dan lainnya)."
-  },
-  "vm_question": {
-    "message": "Pertanyaannya:"
-  },
-  "vm_answer": {
-    "message": "Jawabannya:"
-  },
-  "vm_trimmed": {
-    "message": "[Sisa balasan ini dipotong agar muat.]"
-  },
-  "vm_coach": {
-    "message": "Baru: ubah balasan ini menjadi diagram"
-  },
-  "vm_dismiss": {
-    "message": "Tutup"
-  },
-  "vm_hint": {
-    "message": "Tanyakan sesuatu ke Claude. Tombol {label} akan muncul di bawah balasannya."
-  },
-  "vm_close": {
-    "message": "Tutup"
-  },
-  "vm_cta": {
-    "message": "Tunjukkan tombolnya"
-  },
-  "vm_visit": {
-    "message": "Atau kunjungi vamimi.com"
-  },
-  "vm_badge": {
-    "message": "Baru dari pembuat TokenLens"
-  },
-  "vm_annTitle": {
-    "message": "Kenalan dengan VamimiAI"
-  },
-  "vm_annSub": {
-    "message": "Situs web yang mengubah teks menjadi diagram."
-  },
-  "vm_annBody": {
-    "message": "Diagram alir, linimasa, peta pikiran, dan tabel dari balasan Claude mana pun, dengan satu klik."
-  },
-  "vm_step1": {
-    "message": "Tanyakan apa saja ke Claude"
-  },
-  "vm_step2": {
-    "message": "Klik {label} di bawah balasan"
-  },
-  "vm_step3": {
-    "message": "VamimiAI terbuka dengan balasan siap. Tekan Kirim untuk mendapatkan diagram."
-  },
-  "vm_privacy": {
-    "message": "Tidak ada yang dikirim sampai Anda menekan Kirim di VamimiAI."
-  },
-  "vm_demo1": {
-    "message": "Balasan"
-  },
-  "vm_demo2": {
-    "message": "Langkah"
-  },
-  "vm_demo3": {
-    "message": "Diagram"
-  },
-  "vm_linkTip": {
-    "message": "Buka vamimi.com/diagrams, yang mengubah teks menjadi diagram (tab baru)"
-  },
-  "vm_linkSub": {
-    "message": "Teks ke diagram"
-  },
-  "vm_popupSub": {
-    "message": "Ubah balasan Claude mana pun menjadi diagram"
-  },
-  "featVamimi": {
-    "message": "Tombol Diagram (VamimiAI)"
-  },
   "vm_unavailShort": {
     "message": "Claude tidak membagikan angka pemakaian untuk akun ini"
   },
@@ -313,66 +223,6 @@
   "vm_unavailPopup": {
     "message": "TokenLens akan menampilkannya lagi begitu Claude mengirimnya."
   },
-  "vm_unlockFree": {
-    "message": "Buka Pro gratis"
-  },
-  "vm_unlockFreeTip": {
-    "message": "Membuka VamimiAI. Pro terbuka selamanya setelah halaman dimuat."
-  },
-  "vm_popupSettings": {
-    "message": "Pengaturan: pilih apa yang ditampilkan TokenLens"
-  },
-  "vm_visitUnlock": {
-    "message": "Atau kunjungi vamimi.com dan buka TokenLens Pro gratis"
-  },
-  "vm_you": {
-    "message": "Anda"
-  },
-  "vm_chatPrompt": {
-    "message": "Ubah percakapan ini menjadi diagram yang jelas. Pilih jenis yang paling cocok (diagram alir, linimasa, peta pikiran, tabel, perbandingan, dan lainnya)."
-  },
-  "ix_vmUnlockBtn": {
-    "message": "Buka Pro gratis dengan VamimiAI"
-  },
-  "ix_vmUnlockFine": {
-    "message": "Membuka VamimiAI, situs yang mengubah teks menjadi diagram, buatan pembuat TokenLens. Pro terbuka selamanya begitu halaman dimuat."
-  },
-  "ix_freeWord": {
-    "message": "Gratis"
-  },
-  "ix_freeNote": {
-    "message": "selamanya. Tanpa akun, tanpa bayar."
-  },
-  "ix_unlockFreeBtn": {
-    "message": "Buka Pro gratis"
-  },
-  "ix_endedToastFree": {
-    "message": "Masa coba Pro Anda sudah berakhir.{saved} Tetap pakai Pro gratis selamanya dengan sekali kunjungan ke VamimiAI."
-  },
-  "ix_freeNowToast": {
-    "message": "Kabar baik: TokenLens Pro sekarang gratis. Buka selamanya dengan sekali kunjungan ke VamimiAI."
-  },
-  "ix_introToastFree": {
-    "message": "TokenLens Pro aktif selama {t} hari: cari di semua chat, simpan semuanya, dan lihat riwayat pemakaian lengkap. Setelah itu tetap gratis dengan sekali kunjungan ke VamimiAI."
-  },
-  "ix_vmUnlockedTitle": {
-    "message": "TokenLens Pro sudah terbuka"
-  },
-  "ix_vmUnlockedBody": {
-    "message": "Terima kasih sudah mampir ke VamimiAI. Semua fitur TokenLens kini milik Anda, selamanya."
-  },
-  "ix_stVamimi": {
-    "message": "TokenLens Pro aktif, dibuka dengan VamimiAI."
-  },
-  "ix_stKeepFree": {
-    "message": "Tetap pakai Pro gratis"
-  },
-  "ix_mDiagram": {
-    "message": "Ubah chat ini menjadi diagram"
-  },
-  "ix_mDiagramD": {
-    "message": "Dengan VamimiAI, buatan pembuat TokenLens"
-  },
   "ix_icOptions": {
     "message": "Opsi"
   },
@@ -384,12 +234,6 @@
   },
   "ix_icBarColor": {
     "message": "Warna bar"
-  },
-  "ix_icAll": {
-    "message": "Semua pengaturan"
-  },
-  "ix_icHidden": {
-    "message": "disembunyikan. Anda bisa menyalakannya lagi kapan saja di Pengaturan TokenLens."
   },
   "ix_icUndo": {
     "message": "Urungkan"
@@ -411,15 +255,6 @@
   },
   "ix_uiDates": {
     "message": "Tanggal di samping judul chat"
-  },
-  "ix_uiTools": {
-    "message": "Pintasan sidebar"
-  },
-  "ix_uiVmLink": {
-    "message": "Pintasan Diagrams di sidebar"
-  },
-  "ix_uiDiagram": {
-    "message": "Tombol Diagram di balasan"
   },
   "ix_uiLevel": {
     "message": "Warnai bar sesuai level"
@@ -445,19 +280,91 @@
   "ix_ghDates": {
     "message": "Tampilkan tanggal"
   },
-  "ix_ghTools": {
-    "message": "Tampilkan pintasan"
-  },
-  "ix_ghVmLink": {
-    "message": "Tampilkan Diagrams"
-  },
-  "ix_ghDiagram": {
-    "message": "Diagram"
-  },
   "ix_uiTips": {
     "message": "Penjelasan saat diarahkan"
   },
-  "ix_uiTipsD": {
-    "message": "Penjelasan singkat saat penunjuk berhenti di atas sesuatu"
+  "vm_waiting": {
+    "message": "Claude mengirim data pemakaian di setiap balasan. Datanya muncul di sini setelah pesan Anda berikutnya."
+  },
+  "aud_by": {
+    "message": "Dari pembuat TokenLens"
+  },
+  "aud_body": {
+    "message": "Orang memindai kode atau membuka tautan Anda dan meninggalkan email. Daftarnya milik Anda."
+  },
+  "aud_company": {
+    "message": "Nama atau proyek Anda"
+  },
+  "aud_perk": {
+    "message": "Yang mereka dapat (opsional)"
+  },
+  "aud_cta": {
+    "message": "Buat punya saya"
+  },
+  "aud_note": {
+    "message": "Membuka Vamimi Audience (dalam bahasa Inggris). Gratis untuk memulai, tanpa kartu."
+  },
+  "aud_share": {
+    "message": "Salin tautan untuk teman"
+  },
+  "aud_copied": {
+    "message": "Tautan disalin"
+  },
+  "aud_no": {
+    "message": "Jangan tampilkan lagi"
+  },
+  "aud_hide": {
+    "message": "Nanti saja"
+  },
+  "aud_headline": {
+    "message": "Tetap terhubung"
+  },
+  "aud_how": {
+    "message": "Arahkan kamera ponsel ke kode"
+  },
+  "aud_made_q": {
+    "message": "Membuat sesuatu yang berguna?"
+  },
+  "aud_made_t": {
+    "message": "Bagikan, dan simpan emailnya"
+  },
+  "aud_made_p": {
+    "message": "Dapatkan 20 menu cepat saya"
+  },
+  "aud_list_q": {
+    "message": "Ingin punya daftar email sendiri?"
+  },
+  "aud_list_t": {
+    "message": "Mulai dengan satu kode QR"
+  },
+  "aud_list_p": {
+    "message": "Satu cerita pendek tiap minggu"
+  },
+  "aud_launch_q": {
+    "message": "Akan meluncurkan sesuatu?"
+  },
+  "aud_launch_t": {
+    "message": "Kumpulkan email sebelum peluncuran"
+  },
+  "aud_launch_p": {
+    "message": "Jadi yang pertama mencoba"
+  },
+  "aud_talk_q": {
+    "message": "Mengisi seminar atau kelas?"
+  },
+  "aud_talk_t": {
+    "message": "Biarkan orang memindai untuk slidenya"
+  },
+  "aud_talk_p": {
+    "message": "Dapatkan slide dan catatan"
+  },
+  "aud_shop_q": {
+    "message": "Punya toko, kafe, atau lapak?"
+  },
+  "aud_shop_t": {
+    "message": "Ajak pengunjung masuk ke daftar Anda"
+  },
+  "aud_shop_p": {
+    "message": "Info kopi terbaru lebih dulu"
   }
 }

@@ -146,8 +146,8 @@
   let lastWakeAt = 0;
 
   // ─── "Claude isn't sharing usage" (6.4) ──────────────────────────────────
-  // Some accounts (seen on free plans) get neither the stream's message_limit
-  // numbers nor a utilization from /usage. Showing 0% there is a lie that
+  // Free accounts get nothing from /usage and their numbers from each reply
+  // (usage-core.js). Some accounts may get neither. Showing 0% there is a lie that
   // looks like a bug. Modes, per account:
   //   'unknown' - no evidence yet (before the first message a null window can
   //               simply mean "no active session", which really is 0%)
@@ -158,11 +158,14 @@
   // time flips it back to 'live'. While 'none', /usage is polled only every
   // 5 minutes so a later change on Anthropic's side is still picked up.
   const NONE_POLL_MS = 5 * 60 * 1000;
-  const isNum = v => typeof v === 'number' && isFinite(v);
-  const hasNumbers = w => !!(w && isNum(w.utilization));
+
+  const serverNow = () => Math.floor((Date.now() + (window.CTS.clockSkewMs || 0)) / 1000);
+  const isOpen = win => !!(window.CTS.known[win] && window.CTS.targetTimestamps[win] > serverNow());
 
   function setQuotaMode(mode) {
     const c = window.CTS;
+    // While we hold a number whose window is still open, this account does share.
+    if (mode === 'none' && ['5h', '7d'].some(isOpen)) return;
     if (c.quotaMode === mode) return;
     const was = c.quotaMode;
     c.quotaMode = mode;
@@ -235,6 +238,8 @@
     c._stale            = false;
     c.current5hUtil     = 0;
     c.current7dUtil     = 0;
+    c.known             = { '5h': false, '7d': false };
+    c._blank            = false;
     c.targetTimestamps  = { '5h': null, '7d': null };
     c.activeResetTriggers = { '5h': false, '7d': false };
     c.cacheReady        = false;
@@ -246,7 +251,7 @@
     });
     try { localStorage.removeItem(PENDING_KEY); } catch (_) {}
     if (window.CTS_Quota && window.CTS_Quota.resetSnapshot) window.CTS_Quota.resetSnapshot();
-    window.CTS_StorageSet({ cts_5h_util: 0, cts_7d_util: 0, cts_ts_5h: null, cts_ts_7d: null, cts_org_id: newOrg || null });
+    window.CTS_StorageSet({ cts_5h_util: null, cts_7d_util: null, cts_ts_5h: null, cts_ts_7d: null, cts_org_id: newOrg || null });
     if (window.ClaudeTrackerUI) {
       window.ClaudeTrackerUI.updateQuotaBars('5h', 0, null);
       window.ClaudeTrackerUI.updateQuotaBars('7d', 0, null);
@@ -378,7 +383,7 @@
         if (!line.startsWith('data:')) return;
         // Cheap pre-filter: skip JSON.parse for pings / block start/stop etc.
         if (!(line.includes('content_block_delta') || line.includes('message_start') ||
-              line.includes('message_delta') || line.includes('message_limit') ||
+              line.includes('message_delta') || line.includes('_limit') ||
               line.includes('message_stop'))) return;
         let j;
         try { j = JSON.parse(line.slice(5).trim()); } catch (_) { return; }
@@ -406,38 +411,8 @@
 
         if (j.type === 'message_stop') sawStop = true;
 
-        if (j.type === 'message_limit' && j.message_limit?.windows) {
-          c._gotLimitEvent = true;
-          const h5  = j.message_limit.windows['5h'];
-          const h7d = j.message_limit.windows['7d'];
-          if (hasNumbers(h5) || hasNumbers(h7d)) streamHadNumbers = true;
-          // Only an explicit "exceeded" status counts as hitting the limit.
-          // utilization >= 1 used to, but on the stream a value of exactly 1
-          // can mean 1% (see quota.js toFraction) - that was what pinned the
-          // 5h bar at 100% at the start of every new session.
-          const st = String(j.message_limit.type || (h5 && (h5.status || h5.type)) || '');
-          if (/exceeded/i.test(st)) c.isLimitHit = true;
-
-          const sseWin = w => w ? {
-            utilization: c.isLimitHit && w === h5 ? 100 : w.utilization,
-            scale: c.isLimitHit && w === h5 ? 'pct' : 'auto',
-            resetsAt: w.resets_at,
-          } : null;
-          window.CTS_Quota.syncQuotaUI({ '5h': sseWin(h5), '7d': sseWin(h7d) });
-          // The stream's reading is a hint; confirm it from /usage straight away.
-          scheduleReconcile();
-          // If the stream's 5h value was ambiguous it was skipped above, so
-          // let the confirmed /usage reading settle this turn's cost too.
-          c._deltaPending = true;
-
-          // Per-message quota usage from the real API-reported utilization.
-          if (h5 && c.preMessage5hUtil != null) {
-            const delta = c.current5hUtil - c.preMessage5hUtil;
-            c.lastMsgQuotaDelta = delta >= 0 ? delta : null;
-          } else {
-            c.lastMsgQuotaDelta = null;
-          }
-        }
+        // Only the limit event itself: a reply that talks about limits is just text.
+        if (/_limit$/.test(j.type || '') && applyLimits(window.CTS_Usage.fromLimits(j))) streamHadNumbers = true;
       }
 
       try {
@@ -511,26 +486,85 @@
 
   // ─── Usage Poller ─────────────────────────────────────────────────────────
 
+  // Decide per window (usage-core.js choose), then show. -> whether anything was usable
+  function show(windows, src) {
+    const c = window.CTS, now = serverNow(), out = {};
+    ['5h', '7d'].forEach(win => {
+      const held = { known: c.known[win], util: (win === '5h' ? c.current5hUtil : c.current7dUtil) / 100, reset: c.targetTimestamps[win] };
+      const r = window.CTS_Usage.choose(held, windows[win], src, now);
+      if (r) out[win] = r;
+    });
+    window.CTS_Quota.syncQuotaUI(out);
+  }
+
+  // Limits that came with a reply (either stream) or with a refusal.
+  function applyLimits(windows, fromTab) {
+    if (!windows) return false;
+    const c = window.CTS;
+    c._gotLimitEvent = true;
+    if (windows['5h']) c.isLimitHit = !!windows['5h'].over;
+    setQuotaMode('live');
+    show(windows, 'stream');
+    if (fromTab) return true;
+    if (c.preMessage5hUtil != null) {
+      const delta = c.current5hUtil - c.preMessage5hUtil;
+      c.lastMsgQuotaDelta = delta >= 0 ? delta : null;
+    }
+    c._deltaPending = true;            // /usage settles it, where it answers
+    if (_bc && c.orgId) { try { _bc.postMessage({ org: c.orgId, at: Date.now(), windows }); } catch (_) {} }
+    scheduleReconcile();
+    return true;
+  }
+
+  // The newer interface's reply stream. Only small uncompressed frames are
+  // looked at, and only for the limit windows (usage-core.js fromFrame).
+  function tapTimeline(response) {
+    if (!response.body || !/connect\+proto/i.test(response.headers.get('content-type') || '')) return;
+    const reader = response.clone().body.getReader();
+    const split = window.CTS_Usage.frames();
+    const myEpoch = epoch;
+    (async () => {
+      try {
+        for (;;) {
+          const r = await reader.read();
+          if (r.done) break;
+          if (myEpoch !== epoch) { reader.cancel().catch(() => {}); break; }
+          split.push(r.value).forEach(p => { try { applyLimits(window.CTS_Usage.fromFrame(p)); } catch (_) {} });
+        }
+      } catch (_) {}
+    })();
+  }
+
+  // A message refused at the limit answers with a small error that carries the same windows.
+  function readRefusal(response) {
+    try {
+      if (Number(response.headers.get('content-length') || 0) > 200000) return;
+      response.clone().text().then(t => applyLimits(window.CTS_Usage.fromLimits(t)), () => {});
+    } catch (_) {}
+  }
+
   function applyUsage(data) {
     const c = window.CTS;
-    const got = !!data && (hasNumbers(data.five_hour) || hasNumbers(data.seven_day));
-    c._lastUsageVerdict = got ? 'numbers' : 'empty';
-    if (got) setQuotaMode('live');
-    // Nothing to show and Claude has (so far) never shared a number with this
-    // account: don't paint a confident 0%.
-    if (!got && c.quotaMode === 'none') { window.CTS.dataReady = true; if (window.ClaudeTrackerUI) window.ClaudeTrackerUI.markReady(); return; }
-    // This endpoint always reports utilization as a percentage (0-100), so
-    // 1.0 is 1%. (The old "exactly 1 is an artifact" filter on 7d was the
-    // same misreading as the 5h new-session bug, and hid real 1% readings.)
-    const pick = o => o ? { utilization: o.utilization, scale: 'pct', resetsAt: o.resets_at || o.resetsAt } : null;
-    // A window with no active session yet comes back as null / no utilization:
-    // that is 0%, not "unknown".
-    const five = data.five_hour && data.five_hour.utilization != null
-      ? pick(data.five_hour)
-      : (data.five_hour === null || (data.five_hour && data.five_hour.utilization == null)
-          ? { utilization: 0, scale: 'pct', resetsAt: data.five_hour ? data.five_hour.resets_at : null }
-          : null);
-    window.CTS_Quota.syncQuotaUI({ '5h': five, '7d': pick(data.seven_day) });
+    const { blank, windows } = window.CTS_Usage.fromUsage(data);
+    c._lastUsageVerdict = blank ? 'empty' : 'numbers';
+    if (!blank) {
+      setQuotaMode('live');
+      c.isLimitHit = !!(windows['5h'] && windows['5h'].util >= 1);
+      // The weekly window has a number and the 5-hour one has none: no session is open, which is 0%.
+      if (!windows['5h'] && !isOpen('5h')) windows['5h'] = { util: 0, reset: null };
+      show(windows, 'usage');
+      return;
+    }
+    // Free plan: this answer says nothing. Keep what the replies told us.
+    // A bare 0 counts only for an account we know nothing about.
+    const fresh = {};
+    ['5h', '7d'].forEach(win => { if (windows[win] && !c.known[win]) fresh[win] = windows[win]; });
+    c.dataReady = true;
+    c._blank = true;
+    if (Object.keys(fresh).length) { show(fresh, 'usage'); return; }
+    c.cacheReady = false;                 // nothing newer exists, so what is shown is not "stale"
+    if (window.CTS_Quota.applyUnavailable) window.CTS_Quota.applyUnavailable();
+    if (window.ClaudeTrackerUI) window.ClaudeTrackerUI.markReady();
   }
 
   async function triggerUsageFetch(opts) {
@@ -584,7 +618,7 @@
     let ok = false;
     if (r.ok && r.data) {
       try { applyUsage(r.data); ok = true; } catch (_) { ok = false; }
-      if (ok) shareReading(r.data);
+      if (ok && c._lastUsageVerdict === 'numbers') shareReading(r.data);
     }
 
     if (ok) {
@@ -633,6 +667,7 @@
     try {
       const m = ev && ev.data, c = window.CTS;
       if (!m || !c.orgId || m.org !== c.orgId || typeof m.at !== 'number' || Date.now() - m.at > 15000) return;
+      if (m.windows) { applyLimits(m.windows, true); return; }   // limits from a reply in another tab
       if (c.probeInFlight) return;                       // our own answer is on its way
       applyUsage({ five_hour: m.five_hour, seven_day: m.seven_day });
       US.failures = 0; US.lastOk = Date.now(); c._lastUsageOkAt = US.lastOk;
@@ -715,7 +750,6 @@
       const r = await getJSON(`https://claude.ai/api/organizations/${c.orgId}/chat_conversations`, 20000, isLite() ? 4000000 : 0);
       if (!r.ok || myEpoch !== epoch) return;
       const data = r.data;
-      if (window.CTS_Hooks && Array.isArray(data)) window.CTS_Hooks.emit('convlist', data);
       if (Array.isArray(data)) {
         const map = {};
         data.forEach(x => {
@@ -740,6 +774,11 @@
     if (Object.keys(h).length) window.CTS.authHeaders = h;
   }
 
+  // claude.ai's own note of the organization in use.
+  function activeOrg() {
+    try { const m = document.cookie.match(/(?:^|;\s*)lastActiveOrg=([a-f0-9-]{36})/i); return m ? m[1] : null; } catch (_) { return null; }
+  }
+
   function captureOrg(url, resource, options) {
     const c = window.CTS;
     const m = url.match(/\/api\/organizations\/([a-f0-9\-]{36})/i);
@@ -751,6 +790,15 @@
     const isFirstCapture = !c.orgId || wasProvisional;
     const orgChanged     = !isFirstCapture && c.orgId !== m[1];
 
+    // An account can belong to several organizations, and the page asks about
+    // all of them. Only the one being chatted in is ours: any other request
+    // used to look like an account switch and wiped the numbers.
+    if (isFirstCapture || orgChanged) {
+      const active = activeOrg();
+      const chatting = /\/chat_conversations|\/completion/.test(url);
+      if (active ? m[1] !== active && !chatting : orgChanged && !chatting) return;
+    }
+
     // Signed in as someone else without a page reload: wipe the old account's
     // numbers, headers, timers and backoff state in one go.
     if (orgChanged) resetAccountState(m[1]);
@@ -761,6 +809,7 @@
       if (wasProvisional && c.orgId && c.orgId !== m[1]) softResetUsage();
       c.orgId = m[1];
       c._orgProvisional = false;
+      if (orgChanged && window.CTS_Quota && window.CTS_Quota.recall) window.CTS_Quota.recall(c.orgId);
       if (wasProvisional) { US.failures = 0; US.authFails = 0; }
       // The UI usually appears before the org id is known, and the chat-list
       // fetch it starts then silently no-ops: sidebar dates used to wait for
@@ -800,6 +849,7 @@
           c.current5hUtil = 0;
           c.current7dUtil = 0;
           c.targetTimestamps = { '5h': null, '7d': null };
+          c.known = { '5h': false, '7d': false };
           c.isLimitHit = false;
           c.quotaMode = 'unknown';
           c.cacheReady = false;
@@ -811,7 +861,7 @@
           // numbers are unchanged and never overwrites the zeros left here.
           if (window.CTS_Quota && window.CTS_Quota.resetSnapshot) window.CTS_Quota.resetSnapshot();
           window.CTS_StorageSet({
-            cts_5h_util: 0, cts_7d_util: 0,
+            cts_5h_util: null, cts_7d_util: null,
             cts_ts_5h: null, cts_ts_7d: null,
             cts_org_id: c.orgId,
           });
@@ -819,6 +869,7 @@
             window.ClaudeTrackerUI.updateQuotaBars('5h', 0, null);
             window.ClaudeTrackerUI.updateQuotaBars('7d', 0, null);
           }
+          if (window.CTS_Quota && window.CTS_Quota.recall) window.CTS_Quota.recall(c.orgId);
           triggerUsageFetch({ force: true });
         }
       });
@@ -832,7 +883,7 @@
 
     window.fetch = async function (resource, options) {
       const args = arguments;
-      let isCompletion = false;
+      let isCompletion = false, isAction = false, isTimeline = false;
       let url = '';
 
       // All instrumentation is best-effort: nothing in here may ever stop the
@@ -848,11 +899,16 @@
           if (lm !== 'GET') onSignedOut();
         }
 
-        if (url.includes('/completion')) {
+        // Sending in the newer interface: the reply (and the limits) arrive on a separate stream.
+        if (/\/claudeai-rpc\/.*\/PerformAction/.test(url)) { isAction = true; beginRequest(); }
+        isTimeline = /\/claudeai-rpc\/.*\/StreamTimeline/.test(url);
+
+        // .../completion, and .../retry_completion for "Try again"
+        if (/\/(retry_)?completion(\?|$)/.test(url)) {
           const method = String((options && options.method) || (resource && resource.method) || 'GET').toUpperCase();
           if (method !== 'GET') {
             isCompletion = true;
-            const cm = url.match(/\/chat_conversations\/([a-f0-9\-]{36})\/completion/i);
+            const cm = url.match(/\/chat_conversations\/([a-f0-9\-]{36})\/(?:retry_)?completion/i);
             if (cm) window.CTS.convoId = cm[1];
             try {
               const body = options && typeof options.body === 'string' ? options.body : null;
@@ -871,10 +927,12 @@
       } catch (err) {
         // Network failure on the chat request. The server may or may not have
         // processed it; reconcile either way, then let the page see the error.
-        if (isCompletion) endRequest();
+        if (isCompletion || isAction) endRequest();
         throw err;
       }
 
+      if (isTimeline && response.ok) { try { tapTimeline(response); } catch (_) {} return response; }
+      if (isAction) { endRequest(); if (!response.ok) readRefusal(response); return response; }
       if (!isCompletion) return response;
 
       try {
@@ -882,6 +940,7 @@
         // may have changed (or just hit the cap) — re-sync from the source.
         if (!response.ok || !response.body) {
           endRequest();
+          readRefusal(response);
           return response;
         }
         return sniffStream(response, t0);

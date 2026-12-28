@@ -1,5 +1,22 @@
 # Dev notes
 
+TokenLens is a usage monitor for claude.ai. Since 6.5 it does a few things and has no settings screen, no
+plans and no database.
+
+| What | Where on the page | Code |
+|---|---|---|
+| 5h / 7d usage | sidebar box, floating card, composer row, toolbar popup | `usage-core.js`, `network.js`, `quota.js`, `ui.js`, `popup.*` |
+| Stats per reply, chat dates | under replies, sidebar | `content.js`, `session.js` |
+| Save this chat (Markdown / PDF / Text / JSON) | top bar, left of Share, chat pages only | `save.js`, `exporter.js`, `exporters.js`, `pdf.js` |
+| Continue in a new chat | composer row, and one toast when a chat is about 80% full | `handoff-ui.js`, `handoff.js`, `composer.js` |
+| Hide or recolour a surface | the surface's own hover "⋯" | `inline-controls.js` |
+| Vamimi Audience line | sidebar, toolbar popup | `audience.js`, `audience-core.js` |
+
+**Removed in 6.5:** Search, History, Save all, Settings, TokenLens Pro (trial, Gumroad license, paywall, the
+"visit VamimiAI to unlock" trade) and everything about Diagrams. Every remaining feature is free.
+`background.js` `clearLeftovers()` deletes their data on update, including the IndexedDB `tokenlens`, which
+held a search index of chat text.
+
 ## iso-*.js files are generated copies
 Chrome injects a given file only once per page, even when it appears in both a MAIN-world
 and an ISOLATED-world content script entry. safe.js, features.js, endpoints.js, messages.js
@@ -14,121 +31,57 @@ named iso-<name>.js. After editing one of those five files, refresh the copies:
 3. safe ... content.js             MAIN, document_start (hooks.js after state.js; rpc-main.js after network.js)
 4. messages ... boot.js            ISOLATED, document_idle (boot.js must stay last)
 
-The service worker imports shared, conversation, history, search-index, folders,
-store-core, store-idb and sw-router inside try/catch (see background.js).
-
 ## Account switching (network.js)
 resetAccountState() wipes numbers, headers, timers and backoff when the org changes or the
 user signs out. Usage requests started under an older "epoch" are discarded when they finish.
 
-## Where features live (placement.js)
-- Save this chat (PDF / Markdown / Text / JSON): top bar, left of Share, chat pages only.
-- Continue in a new chat: composer stats row (#ct-row-right), plus the long-chat toast.
-- Search chats / Save all / History / Settings: strip under the usage bars in the sidebar. (The "at this pace" line was removed.)
-- The toolbar popup is unchanged from the original build.
+## Usage readings (usage-core.js decides, network.js fetches, quota.js / ui.js show)
+**No answer is not zero.** `CTS.known[win]` says whether anyone has told us a window's number; if not, every surface
+shows a dash. Never write 0 for "unknown", on screen or in storage (null there).
 
-## TokenLens Pro (6.1): licensing and paywall
+| Source | Scale | Notes |
+|---|---|---|
+| `GET /usage` | percent, 1 = 1% | the authority on paid plans. **On Free every field is null** (since Aug 2026) |
+| `message_limit` in a `/completion` or `/retry_completion` reply | fraction, reset in unix s | the only source on Free. `exceeded_limit` means 100% even below 1 |
+| `StreamTimeline` (newer interface, Connect + protobuf) | fraction | no public schema: windows are found by shape, not by field number |
+| JSON body of a refused message | fraction | the same windows, sometimes as JSON inside a string |
 
-One-time $29 license sold on Gumroad. No server: the service worker talks to Gumroad directly.
+- The 6.4 bug: a Free reply said 42%, the reconcile asked `/usage`, got null, and painted 0%. A blank `/usage`
+  now changes nothing; a number stays until its own window ends (then 0% is true) or a newer one arrives.
+- Before the first reply on Free the box says that the numbers come with the next one (`CTS._blank`).
+- Within one window the stream only counts up: the timeline replays old replies after a reload.
+- Only the organization being chatted in counts (`lastActiveOrg` cookie, or a chat request). Requests to a second
+  organization used to look like an account switch and wiped the numbers. `cts_by_org` keeps the last numbers of 5 accounts.
+- Third-party write-up of the formats: https://claude-monitor.com/claude-usage-limits-sse-to-protobuf
+- Reset countdowns use server time from the `Date` header (`CTS.clockSkewMs`).
+- A reading is shared with every other claude.ai tab of the same account over `BroadcastChannel('cts-usage-v1')`.
 
-**Plan model**
-- Every install gets a full-feature trial: 7 *active* days (days claude.ai is open and visible), ending after 14 calendar days at the latest. Trial state lives in `chrome.storage.local` and `chrome.storage.sync` (merged), so a reinstall does not restart it.
-- After the trial the free plan keeps: usage bars and the rest of 5.x, single-chat save as Markdown, indexing + the top 3 search results, 2 days of history (all days are still recorded), one alert (5h at 95%), the settings panel.
-- Locked on the free plan (all open the unlock dialog on click): PDF/Text/JSON save, Save all (shows the chat count only), full search results, 7/30-day history and limit hits, the 7d alert and the 80% alerts, Continue in a new chat, color themes.
+**Accounts Claude sends no numbers for (`CTS.quotaMode`, network.js).** `unknown` until evidence, `live` once any
+real number arrives, `none` when a reply finished cleanly and, 6 s later, a forced `/usage` answer also had no
+numbers (a failed request is not evidence; 404 counts). `none` is persisted per org as `cts_quota_none`, shows
+dashes, polls every 5 min, and tells the person once a week per account (`notice.js`).
+QA: `chrome.storage.local.set({ cts_quota_none: { org: '<org id>', at: Date.now() } })` + reload.
 
-**Files**
-- `license-core.js`: constants (product id, checkout URL, price, trial/recheck/grace/activation limits) and pure trial/license logic. Loaded in every context. Change the price label or checkout URL here.
-- `license.js`: content-script state + `CTS_License.allows/gate`. Feature ids: `export.md` (free), `export.pdf|txt|json`, `bulk`, `search.full`, `history.range`, `alerts.full`, `pace`, `handoff`, `themes`.
-- `paywall.js`: unlock dialog, inline lock cards, plan status line, the three one-time toasts (trial started / ending / ended).
-- `license-sw.js`: Gumroad verify (`POST /v2/licenses/verify`), activate (cap 5, checked before incrementing), restore from sync (no increment), weekly re-check (revokes only on refund / chargeback / unknown key; offline keeps Pro for a 30-day grace), deactivate.
-- `unlock.html/js/css`: the page where the key is pasted. It must be an extension page because `api.gumroad.com` is an **optional** host permission requested from a click (a required one would disable the extension for every existing user on update).
-- Gates: `panel.js`, `placement.js`, `recorder.js`, `handoff-ui.js`, `ui-kit.js`, plus a backstop in `exporter.js`. All fail open if `license.js` is missing.
+## Surfaces (ui.js `applyPrefs`, inline-controls.js)
+`settings.ui.*` has one switch per surface and `theme.*` the bar colour; the hover "⋯" writes them. The MAIN world
+applies them as `<html data-ct-off="...">` + CSS, never by removing nodes, so self-healing injection does not fight
+them. A hidden surface leaves a dashed "Show …" chip (`.cts-ghost`) in its place: with no settings screen, that chip
+is the only way back, so never hide a surface without one.
 
-**Also fixed in 6.1**: `recorder.js` and `handoff-ui.js` read `chrome.storage.local.get` through a helper that resolved `{}` before the callback ran. Effects: alerts re-fired on every page load, and "Continue in a new chat" never offered the carried text in the new chat. Both helpers now wait for the callback.
+The usage widgets carry a flex-shrink/min-width guard so that opening an artifact panel cannot squeeze them.
 
-**Testing a purchase**: make a $0 purchase with a 100%-off Gumroad code, activate the key on the unlock page, then refund it in Gumroad and confirm Pro turns off after the next re-check (force it by setting `cts_license.lastOk` to 8+ days ago in `chrome.storage.local`).
-**Resetting the trial while testing**: remove `cts_trial` from both `chrome.storage.local` and `chrome.storage.sync` and `cts_pw` from local.
+**Overlap (content.js `keepClear`).** The box is first in the sidebar, where claude.ai and other extensions float small
+controls. Every 2 s it looks for a small foreign element over its first line; seen twice, the box pads itself down
+until clear, and back when it is gone.
 
-## Layout guard (ui.js)
-The usage widgets carry a flex-shrink/min-width guard so that opening an artifact or code panel (which narrows the claude.ai layout) cannot squeeze the bars or labels.
+## Vamimi Audience (audience.js, audience-core.js)
+A QR code and link that build an email list. The line in the sidebar asks a question many people can say yes to and
+changes about weekly: 2 days shown, 5 quiet, next pitch. Quiet for 14 days after a visit and 30 after "Not now"; "Don't show
+these again" is for good. It never opens by itself. Pitches, timing and the reasons: top of `audience-core.js`.
 
-## 6.3: usage-scale fix, VamimiAI, premium bars
+Rules, from the Chrome Web Store's ads and Limited Use policies: never choose who sees it, or what it says, from
+chats or usage; always say who makes it; always removable; never unlock anything in exchange for a visit.
 
-**The "new session shows 100%" bug (fixed).** `/api/organizations/<id>/usage` reports `utilization` as a
-percentage (0-100), but every reading was scale-guessed (`>1` = percent, `<=1` = fraction). The first
-message of a fresh 5h window reads `1.0` (= 1%), which became 100% and also set `isLimitHit`, so the bar sat
-at 100% until usage reached 2-3%. The same misreading was behind the old "7d exactly-1 artifact" filter,
-which silently dropped real 1% readings. Now (`quota.js toFraction`):
-- `/usage` readings are always percent (`scale: 'pct'`) and are authoritative: they set and clear `isLimitHit`.
-- The SSE `message_limit` event is `scale: 'auto'`; an exactly-1 value there is ambiguous and is skipped,
-  and every SSE reading schedules a `/usage` reconcile. `isLimitHit` from the stream needs an explicit
-  `exceeded*` status.
-
-**VamimiAI (`vamimi.js`, ISOLATED, before boot.js).** Diagram button in assistant action bars (feature id
-`vamimi`, on by default), one-time "Meet VamimiAI" announcement (claimed in background.js `vmClaim`:
-updates from < 6.3 at the next calm moment, fresh installs after 3 days of use, never within a day of
-another prompt), spotlight on the button for up to 3 page loads, a permanent sidebar link and a popup link.
-All links carry `utm_source=tokenlens&utm_medium=extension&utm_campaign=<surface>`. Text travels in the URL
-fragment as `#prefill=z.<base64url(deflate-raw)>` (or `t.<uri>`), the format VamimiAI's prefill.js reads.
-background.js opens only `https://www.vamimi.com` URLs.
-QA: `chrome.storage.local.set({ cts_vm_preview: true })` shows the announcement on the next page load;
-reset with `chrome.storage.local.remove(['cts_vm_ann', 'cts_vm_spot'])`.
-
-**Premium layer (`ui.js PREMIUM_CSS`).** Bars carry `data-ct-level` (ok / warn >= 75% / crit >= 90%) and
-change colour; tabular figures; hairline badges and chips; warmer light-mode text colours.
-
-## 6.4: monitor not watchtower, "not shared" accounts, customization, Pro free via VamimiAI
-
-**Alerts removed.** The 80% / 95% toasts on both windows are gone (recorder.js, history.js `nextAlert`,
-the `alerts` feature, its setting and strings). Leftover `cts_alerts_fired` is removed on load. The
-history panel still lists limit hits: that is data, not an interruption.
-
-**Accounts Claude sends no numbers for (`CTS.quotaMode`, network.js).** `unknown` until evidence,
-`live` once any real number arrives from the stream or `/usage`, `none` when a reply finished cleanly and,
-6 s later, a forced `/usage` answer also had no numbers (a failed request is not evidence; 404 counts).
-`none` is persisted per org as `cts_quota_none`, restored on load (no 0% flash), shows dashes and a
-one-line note (quota.js `applyUnavailable`), skips history snapshots, polls every 5 min, and tells the
-person once a week per account (recorder.js). Any number flips it back to `live` at once.
-
-**Customization (`settings.ui.*`, `theme.*`, features.js `F.ui(key)`).** One switch per surface:
-sidebar box, floating card, composer row, badges, per-reply chips, chat dates, sidebar tools, Diagram
-button (`features.vamimi`), VamimiAI sidebar link, level colours. MAIN world applies them in ui.js
-`applyPrefs()` as `<html data-ct-off="...">` + CSS (never by removing nodes, so self-healing injection
-does not fight the setting); chat dates also undo their title clamping. Colours are free: six presets or
-any colour (`theme.palette = 'custom'`, `theme.accent`), applied to both worlds.
-
-**Pro is free with VamimiAI.** `cts_vm_unlock` (local + sync) makes `summarize()` return tier `vamimi`.
-`CTS_License.unlockWithVamimi(campaign)` -> background `vmUnlock`: opens VamimiAI
-(`utm_campaign=unlock_<feature>` etc.) and unlocks once that tab reports `complete` (or after 6 s still
-open). Every locked control, the trial-ended toast, a one-time "Pro is free now" toast for people whose
-trial ended earlier, the popup, the unlock page and the announcement lead there. Gumroad keys keep working.
-New VamimiAI entries: "Turn this chat into a diagram" in the menu and a Diagram button in the save row.
-
-**Robustness / performance.**
-- `/usage` background poll 5 s -> 30 s (60 s lite, 5 min "not shared"); a reading is shared with every
-  other claude.ai tab of the same account over `BroadcastChannel('cts-usage-v1')`.
-- ui.js rewrote its ~600-line stylesheet every second (full style recalc of claude.ai); now only when the
-  light/dark mode flips.
-- Sidebar dates ran a full measure pass on every animation frame with any DOM mutation (constant while a
-  reply streams); now only for mutations inside the sidebar, at most every 700 ms.
-- Diagram scan re-walks a reply only when its text changed.
-- Clock skew: reset countdowns use server time from the `Date` header (`CTS.clockSkewMs`), so a fast or
-  slow computer clock no longer zeroes bars or sticks on "refreshing…".
-- Reset timestamps in ms or as numeric strings are normalised; implausible ones ignored.
-- Sidebar dates no longer wait 60 s on a cold load (chat list fetched once the org id is known).
-- Bounded per-tab bookkeeping (recorder cost keys).
-
-QA: `chrome.storage.local.set({ cts_quota_none: { org: '<org id>', at: Date.now() } })` + reload shows the
-"not shared" state; `chrome.storage.local.remove('cts_vm_unlock'); chrome.storage.sync.remove('cts_vm_unlock')`
-resets the free unlock.
-
-## Inline controls (inline-controls.js)
-Every surface has its own hover "⋯" button with that surface's options (hide it; for the three bar surfaces also
-color-by-level and bar color; the floating card also toggles its badges). Hiding shows an Undo toast; hidden
-surfaces come back from Settings, which still lists every switch. One fixed button + one popover for the page,
-both in closed shadow roots, located with `composedPath()` on `pointerover`, so nothing is injected into
-claude.ai's DOM or into the surfaces. Chat dates get `pointer-events: auto` so they can be hovered.
-Hidden surfaces collapse in place (`syncGhosts`): a dashed "Show …" chip (`.cts-ghost`) is inserted right before
-the hidden element (it stays in the DOM, hidden by CSS), inside the badges container, floating where the card
-was, or once above the chat list for dates. One click turns the surface back on. Diagram buttons are now hidden
-instead of removed when switched off, so each can collapse to its chip.
+Visits carry `utm_source=tokenlens` and `utm_campaign=<sidebar|popup|shared>_<made|list|launch|talk|shop>`.
+To see the line at once: `chrome.storage.local.set({ cts_days: ['a', 'b', 'c'], cts_aud: { i: 0 } })`, then reload
+(`i` picks the pitch).

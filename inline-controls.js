@@ -1,18 +1,15 @@
 /**
  * Inline controls (ISOLATED world): every TokenLens surface carries its own
- * small "⋯" button, right next to it, instead of hiding its options behind
- * Settings. Hover a surface and the button appears at its corner; click it
+ * small "⋯" button, right next to it. There is no settings screen. Hover a surface and the button appears at its corner; click it
  * for that surface's options:
  *
  *   sidebar box / floating card / composer row -> hide it, color bars by
  *                                                 level, bar color
  *   floating card                              -> also peak & cache badges
- *   peak & cache badges, reply stats, chat dates, sidebar shortcuts,
- *   VamimiAI link, Diagram buttons             -> hide them
+ *   peak & cache badges, reply stats, chat dates -> hide them
  *
- * Hiding shows a toast with Undo. Hidden surfaces come back from TokenLens
- * menu > Settings (the toolbar popup links there too), which still lists
- * every switch.
+ * Hiding shows a toast with Undo, and leaves a small "Show …" chip in the
+ * surface's place that brings it back.
  *
  * One fixed-position button and one popover for the whole page, both in
  * closed shadow roots. Nothing is injected into claude.ai's DOM or into the
@@ -21,7 +18,7 @@
  *
  * - CTS_InlineControls.SURFACES -> object: surface key -> {sel, label, ...}
  *
- * @requires safe.js, features.js, ui-kit.js, bridge2.js (CTS_Bus.saveSettings), panel.js
+ * @requires safe.js, features.js, ui-kit.js, bridge2.js (CTS_Bus.saveSettings)
  */
 
 (function () {
@@ -38,7 +35,7 @@
   const SURFACES = {
     // The peak & cache badges have no hover control of their own: their switch
     // lives in the floating card's menu (one place, not two). hover: false
-    // keeps the key for settings, the collapsed chip and the card's toggle.
+    // keeps the key for the collapsed chip and the card's toggle.
     badges:   { sel: '#ct-tq-badges',      label: () => L('uiBadges', 'Peak and cache badges'),       where: ['tl', -10, -10], hover: false },
     // The card already has its own close (x) button, so its menu has no
     // "Hide this"; the button sits at the card's top-right corner.
@@ -47,18 +44,13 @@
     composer: { sel: '#ct-row',            label: () => L('uiComposer', 'Usage bar above the message box'), where: ['tl', -6, -6], bars: true },
     chips:    { sel: '.ct-chips',          label: () => L('uiChips', 'Stats under each reply'),       where: ['r', 4, 0] },
     dates:    { sel: '.ct-chat-date',      label: () => L('uiDates', 'Dates next to chat titles'),    where: ['l', -26, 0] },
-    tools:    { sel: '#cts-sidebar-tools', label: () => L('uiTools', 'Sidebar shortcuts'),           where: ['tr', -2, -10] },
-    vmLink:   { sel: '#cts-vm-link',       label: () => L('uiVmLink', 'Diagrams shortcut in the sidebar'), where: ['tl', -6, -6] },
-    diagram:  { sel: '.cts-vm-host',       label: () => L('uiDiagram', 'Diagram button on replies'), where: ['r', 4, 0], feature: 'vamimi' },
   };
   const ORDER = Object.keys(SURFACES);
 
-  const isOn = key => (SURFACES[key].feature ? F.isEnabled(SURFACES[key].feature) : F.ui(key));
+  const isOn = key => F.ui(key);
   const Bus = () => window.CTS_Bus;
   function setOn(key, on) {
-    const s = SURFACES[key];
     return Bus().saveSettings(st => {
-      if (s.feature) { st.features = Object.assign({}, st.features, { [s.feature]: on }); return; }
       st.ui = Object.assign({}, st.ui, { [key]: on });
     });
   }
@@ -141,7 +133,7 @@
   }
 
   // Which surface is under the pointer? Innermost registered one wins
-  // (badges inside the floating card, Diagram button inside a reply).
+  // (badges inside the floating card).
   function surfaceFor(path) {
     for (const node of path) {
       if (!node || node.nodeType !== 1) continue;
@@ -199,11 +191,9 @@
     .dot.custom { background: conic-gradient(#E5484D, #E0A030, #3F9D5C, #3B82C4, #8B5CF6, #E05A8A, #E5484D); overflow: hidden; }
     .dot.custom[aria-checked="true"] { background: var(--c); }
     .dot input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
-    .lnk { color: var(--muted); font-size: 12px; }
     @media (prefers-reduced-motion: reduce) { .ck, .ck::after { transition: none; } }
   `;
   const EYE_OFF = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.3 3.5M6.6 6.6C4.4 8 2.8 10.1 2 12c1 2.5 5 7 10 7 1.6 0 3.1-.5 4.4-1.2"/></svg>';
-  const GEAR = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14"/><circle cx="9" cy="8" r="2"/><path d="M5 16h14"/><circle cx="15" cy="16" r="2"/></svg>';
   const PRESETS = [
     ['auto', 'Claude', '#D97757'], ['ocean', 'Ocean', '#2B6595'], ['forest', 'Forest', '#3B7248'],
     ['violet', 'Violet', '#6D4BD8'], ['rose', 'Rose', '#C2416E'], ['mono', 'Mono', '#6B6A66'],
@@ -268,9 +258,6 @@
       box.append(h('div', { class: 't', text: L('icBarColor', 'Bar color') }), sw);
     }
 
-    box.append(h('div', { class: 'sep' }));
-    box.append(item(GEAR, L('icAll', 'All settings'), () => { closeMenu(); if (window.CTS_Panel) window.CTS_Panel.open('settings'); }, { class: 'it lnk' }));
-
     m.root.appendChild(box);
     document.documentElement.appendChild(m.host);
     // Beside the button, kept on screen.
@@ -331,9 +318,6 @@
     badges:   { text: () => L('ghBadges', 'Show badges'),          inside: true },
     chips:    { text: () => L('ghChips', 'Stats') },
     dates:    { text: () => L('ghDates', 'Show dates'),            single: true },
-    tools:    { text: () => L('ghTools', 'Show shortcuts') },
-    vmLink:   { text: () => L('ghVmLink', 'Show Diagrams') },
-    diagram:  { text: () => L('ghDiagram', 'Diagram'),             icon: true },
   };
   const EYE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>';
   const GHOST_CSS = `
@@ -401,7 +385,7 @@
         } else if (g.inside) {
           if (host.parentNode !== el) el.appendChild(host);
         } else {
-          if (key === 'sidebar' || key === 'composer' || key === 'tools' || key === 'vmLink' || key === 'dates') host.setAttribute('data-block', '');
+          if (key === 'sidebar' || key === 'composer' || key === 'dates') host.setAttribute('data-block', '');
           if (host.nextSibling !== el && el.parentNode) el.parentNode.insertBefore(host, el);
         }
       });

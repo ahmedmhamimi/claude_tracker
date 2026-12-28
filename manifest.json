@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "short_name": "__MSG_extShortName__",
-  "version": "6.4",
+  "version": "6.5",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
   "permissions": [
@@ -11,9 +11,6 @@
   ],
   "host_permissions": [
     "https://claude.ai/*"
-  ],
-  "optional_host_permissions": [
-    "https://api.gumroad.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -65,6 +62,7 @@
         "endpoints.js",
         "messages.js",
         "shared.js",
+        "usage-core.js",
         "state.js",
         "hooks.js",
         "ui.js",
@@ -85,30 +83,22 @@
         "iso-messages.js",
         "iso-endpoints.js",
         "iso-shared.js",
-        "license-core.js",
-        "license.js",
         "conversation.js",
         "exporters.js",
-        "zip.js",
         "pdf.js",
-        "history.js",
-        "charts.js",
         "handoff.js",
         "composer.js",
         "theme.js",
         "ui-kit.js",
-        "client.js",
-        "paywall.js",
         "exporter.js",
-        "recorder.js",
-        "indexer.js",
+        "notice.js",
         "handoff-ui.js",
-        "panel.js",
-        "placement.js",
+        "save.js",
         "welcome.js",
         "review.js",
         "feedback.js",
-        "vamimi.js",
+        "audience-core.js",
+        "audience.js",
         "inline-controls.js",
         "boot.js"
       ],

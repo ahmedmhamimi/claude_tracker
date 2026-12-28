@@ -9,20 +9,19 @@
  *   dialog   Mode 1 carry over (recent / balanced / compact, live token preview, budget enforced)
  *            Mode 2 summarize first (inserts a request into THIS chat's composer; costs one message)
  *   new chat payload in chrome.storage.local, 10 min expiry, one-time use, confirmation bar, then composer.js
- *   link     new chat id -> previous chat id stored locally for "continued from"
  *
- * - CTS_HandoffUI.open() -> Promise<void>: opens the dialog for the current chat (opens the Pro unlock dialog instead when the plan does not include it)
+ * - CTS_HandoffUI.open() -> Promise<void>: opens the dialog for the current chat
  * - store.get/set/remove(...) -> Promise: chrome.storage.local helpers that now resolve AFTER the storage callback (get() used to resolve {} immediately, so the new chat never offered the carried text; set() could race the navigation to /new).
  * - CTS_HandoffUI.contextInfo() -> {tokens, window, pct}|null
  *
- * @requires safe.js, features.js, conversation.js, handoff.js, composer.js, exporter.js, client.js, ui-kit.js, bridge2.js, license.js
+ * @requires safe.js, features.js, conversation.js, handoff.js, composer.js, exporter.js, ui-kit.js, bridge2.js
  */
 
 (function () {
   'use strict';
 
   const Safe = window.CTS_Safe, F = window.CTS_Features, Conv = window.CTS_Conversation, HO = window.CTS_Handoff, Cmp = window.CTS_Composer;
-  const UI = window.CTS_UI, T = UI.T, h = UI.h, Client = window.CTS_Client, Exp = window.CTS_Exporter;
+  const UI = window.CTS_UI, T = UI.T, h = UI.h, Exp = window.CTS_Exporter;
   let lastRaw = null, last = null, awaiting = null, dialogOpen = false;
 
   const store = {
@@ -39,7 +38,7 @@
   async function currentConversation() {
     const id = Exp.currentChatId(); if (!id) return null;
     if (lastRaw && lastRaw.id === id) return Conv.normalize(lastRaw.json, { id });
-    const r = await Client.fetchConv(id, 0);
+    const r = await Exp.fetchConv(id);
     return r.status === 200 && r.json ? Conv.normalize(r.json, { id }) : null;
   }
 
@@ -52,7 +51,6 @@
   // ─── dialog ───────────────────────────────────────────────────────────────
   async function open() {
     if (!F.isEnabled('handoff') || dialogOpen) return;
-    if (window.CTS_License && !window.CTS_License.gate('handoff')) return;   // free plan: show the unlock dialog instead
     dialogOpen = true;
     const m = UI.mount('cts-handoff-host', `
       .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 2147483001; display: grid; place-items: center; }
@@ -141,8 +139,7 @@
       { label: T('handoffInsert'), onClick: Safe.wrap('handoff', async () => {
         await store.remove('cts_handoff');                                    // one-time use
         const res = await Cmp.insertText(p.text);
-        if (res.ok) { await store.set({ cts_handoff_pending: { fromId: p.fromId, t: Date.now() } }); }
-        else UI.toast({ text: res.manual ? T('handoffPasteManually') : T('handoffInsertFailed'), timeoutMs: 10000 });
+        if (!res.ok) UI.toast({ text: res.manual ? T('handoffPasteManually') : T('handoffInsertFailed'), timeoutMs: 10000 });
       }) },
     ], onClose: () => { store.remove('cts_handoff'); } });
   }
@@ -181,11 +178,6 @@
         UI.toast({ text: T('handoffSummaryReady'), actions: [{ label: T('handoffStartNew'), onClick: () => carryToNewChat(plan.text, conv) }] });
       }
       return;
-    }
-    // parent-child link for a chat started from carried context
-    const pend = (await store.get(['cts_handoff_pending'])).cts_handoff_pending;
-    if (pend && d.convId && d.convId !== pend.fromId && Date.now() - pend.t < 30 * 60 * 1000) {
-      await Client.call('conv.setParent', { id: d.convId, parentId: pend.fromId }); await store.remove('cts_handoff_pending');
     }
     await maybeHint();
   }));

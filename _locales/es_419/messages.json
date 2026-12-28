@@ -110,9 +110,6 @@
   "popupOpenBtn": {
     "message": "Abrir Claude"
   },
-  "popupLoading": {
-    "message": "Cargando tu uso…"
-  },
   "popupNoWindow": {
     "message": "Sin ventana activa"
   },
@@ -214,93 +211,6 @@
   "fbThanksBody": {
     "message": "El formulario se abrió en una pestaña nueva. Una persona real lee cada respuesta."
   },
-  "vm_label": {
-    "message": "Diagrama"
-  },
-  "vm_title": {
-    "message": "Convertir esta respuesta en un diagrama (abre VamimiAI en una pestaña nueva)"
-  },
-  "vm_opened": {
-    "message": "Abierto en VamimiAI"
-  },
-  "vm_failed": {
-    "message": "No se pudo abrir VamimiAI. Inténtalo de nuevo"
-  },
-  "vm_prompt": {
-    "message": "Convierte esto en un diagrama claro. Elige el tipo que mejor encaje (diagrama de flujo, línea de tiempo, mapa mental, tabla, comparación, etc.)."
-  },
-  "vm_question": {
-    "message": "La pregunta:"
-  },
-  "vm_answer": {
-    "message": "La respuesta:"
-  },
-  "vm_trimmed": {
-    "message": "[El resto de esta respuesta se recortó para que quepa.]"
-  },
-  "vm_coach": {
-    "message": "Nuevo: convierte esta respuesta en un diagrama"
-  },
-  "vm_dismiss": {
-    "message": "Cerrar"
-  },
-  "vm_hint": {
-    "message": "Pregúntale algo a Claude. El botón {label} aparecerá debajo de su respuesta."
-  },
-  "vm_close": {
-    "message": "Cerrar"
-  },
-  "vm_cta": {
-    "message": "Muéstrame el botón"
-  },
-  "vm_visit": {
-    "message": "O visita vamimi.com"
-  },
-  "vm_badge": {
-    "message": "Nuevo, del creador de TokenLens"
-  },
-  "vm_annTitle": {
-    "message": "Conoce VamimiAI"
-  },
-  "vm_annSub": {
-    "message": "Un sitio web que convierte texto en diagramas."
-  },
-  "vm_annBody": {
-    "message": "Diagramas de flujo, líneas de tiempo, mapas mentales y tablas a partir de cualquier respuesta de Claude, con un clic."
-  },
-  "vm_step1": {
-    "message": "Pregúntale lo que sea a Claude"
-  },
-  "vm_step2": {
-    "message": "Haz clic en {label} debajo de la respuesta"
-  },
-  "vm_step3": {
-    "message": "VamimiAI se abre con la respuesta lista. Pulsa Enviar y obtén tu diagrama."
-  },
-  "vm_privacy": {
-    "message": "No se envía nada hasta que pulses Enviar en VamimiAI."
-  },
-  "vm_demo1": {
-    "message": "Respuesta"
-  },
-  "vm_demo2": {
-    "message": "Paso"
-  },
-  "vm_demo3": {
-    "message": "Diagrama"
-  },
-  "vm_linkTip": {
-    "message": "Abrir vamimi.com/diagrams, que convierte texto en diagramas (pestaña nueva)"
-  },
-  "vm_linkSub": {
-    "message": "De texto a diagramas"
-  },
-  "vm_popupSub": {
-    "message": "Convierte cualquier respuesta de Claude en un diagrama"
-  },
-  "featVamimi": {
-    "message": "Botón Diagrama (VamimiAI)"
-  },
   "vm_unavailShort": {
     "message": "Claude no comparte datos de uso para esta cuenta"
   },
@@ -313,66 +223,6 @@
   "vm_unavailPopup": {
     "message": "TokenLens los mostrará de nuevo en cuanto Claude lo haga."
   },
-  "vm_unlockFree": {
-    "message": "Desbloquear Pro gratis"
-  },
-  "vm_unlockFreeTip": {
-    "message": "Abre VamimiAI. Pro se desbloquea para siempre al cargar."
-  },
-  "vm_popupSettings": {
-    "message": "Ajustes: elige qué muestra TokenLens"
-  },
-  "vm_visitUnlock": {
-    "message": "O visita vamimi.com y desbloquea TokenLens Pro gratis"
-  },
-  "vm_you": {
-    "message": "Tú"
-  },
-  "vm_chatPrompt": {
-    "message": "Convierte esta conversación en un diagrama claro. Elige el tipo que mejor encaje (diagrama de flujo, línea de tiempo, mapa mental, tabla, comparación, etc.)."
-  },
-  "ix_vmUnlockBtn": {
-    "message": "Desbloquear Pro gratis con VamimiAI"
-  },
-  "ix_vmUnlockFine": {
-    "message": "Abre VamimiAI, un sitio que convierte texto en diagramas, del creador de TokenLens. Pro se desbloquea para siempre en cuanto carga."
-  },
-  "ix_freeWord": {
-    "message": "Gratis"
-  },
-  "ix_freeNote": {
-    "message": "para siempre. Sin cuenta, sin pago."
-  },
-  "ix_unlockFreeBtn": {
-    "message": "Desbloquear Pro gratis"
-  },
-  "ix_endedToastFree": {
-    "message": "Tu prueba de Pro terminó.{saved} Mantén Pro gratis, para siempre, con una visita a VamimiAI."
-  },
-  "ix_freeNowToast": {
-    "message": "Buenas noticias: TokenLens Pro ahora es gratis. Desbloquéalo para siempre con una visita a VamimiAI."
-  },
-  "ix_introToastFree": {
-    "message": "TokenLens Pro está activo {t} días: busca en todos tus chats, guárdalos todos y mira tu historial de uso completo. Después sigue gratis con una visita a VamimiAI."
-  },
-  "ix_vmUnlockedTitle": {
-    "message": "TokenLens Pro está desbloqueado"
-  },
-  "ix_vmUnlockedBody": {
-    "message": "Gracias por visitar VamimiAI. Todo TokenLens es tuyo ahora, para siempre."
-  },
-  "ix_stVamimi": {
-    "message": "TokenLens Pro está activo, desbloqueado con VamimiAI."
-  },
-  "ix_stKeepFree": {
-    "message": "Mantener Pro gratis"
-  },
-  "ix_mDiagram": {
-    "message": "Convertir este chat en un diagrama"
-  },
-  "ix_mDiagramD": {
-    "message": "Con VamimiAI, del creador de TokenLens"
-  },
   "ix_icOptions": {
     "message": "Opciones"
   },
@@ -384,12 +234,6 @@
   },
   "ix_icBarColor": {
     "message": "Color de las barras"
-  },
-  "ix_icAll": {
-    "message": "Todos los ajustes"
-  },
-  "ix_icHidden": {
-    "message": "oculto. Puedes volver a activarlo cuando quieras en los ajustes de TokenLens."
   },
   "ix_icUndo": {
     "message": "Deshacer"
@@ -411,15 +255,6 @@
   },
   "ix_uiDates": {
     "message": "Fechas junto a los títulos"
-  },
-  "ix_uiTools": {
-    "message": "Accesos directos de la barra lateral"
-  },
-  "ix_uiVmLink": {
-    "message": "Acceso a Diagrams en la barra lateral"
-  },
-  "ix_uiDiagram": {
-    "message": "Botón Diagrama en las respuestas"
   },
   "ix_uiLevel": {
     "message": "Colorear barras según el nivel"
@@ -445,19 +280,91 @@
   "ix_ghDates": {
     "message": "Mostrar fechas"
   },
-  "ix_ghTools": {
-    "message": "Mostrar accesos"
-  },
-  "ix_ghVmLink": {
-    "message": "Mostrar Diagrams"
-  },
-  "ix_ghDiagram": {
-    "message": "Diagrama"
-  },
   "ix_uiTips": {
     "message": "Explicaciones al pasar el cursor"
   },
-  "ix_uiTipsD": {
-    "message": "Explicaciones breves cuando dejas el puntero sobre algo"
+  "vm_waiting": {
+    "message": "Claude envía tu uso con cada respuesta. Aparecerá aquí después de tu próximo mensaje."
+  },
+  "aud_by": {
+    "message": "Del creador de TokenLens"
+  },
+  "aud_body": {
+    "message": "La gente escanea tu código o abre tu enlace y deja su correo. La lista es tuya."
+  },
+  "aud_company": {
+    "message": "Tu nombre o proyecto"
+  },
+  "aud_perk": {
+    "message": "Qué reciben (opcional)"
+  },
+  "aud_cta": {
+    "message": "Crear el mío"
+  },
+  "aud_note": {
+    "message": "Abre Vamimi Audience. Empieza gratis, sin tarjeta."
+  },
+  "aud_share": {
+    "message": "Copiar un enlace para un amigo"
+  },
+  "aud_copied": {
+    "message": "Enlace copiado"
+  },
+  "aud_no": {
+    "message": "No volver a mostrar"
+  },
+  "aud_hide": {
+    "message": "Ahora no"
+  },
+  "aud_headline": {
+    "message": "Sigamos en contacto"
+  },
+  "aud_how": {
+    "message": "Apunta la cámara de tu teléfono al código"
+  },
+  "aud_made_q": {
+    "message": "¿Hiciste algo útil?"
+  },
+  "aud_made_t": {
+    "message": "Compártelo y quédate con los correos"
+  },
+  "aud_made_p": {
+    "message": "Recibe mis 20 cenas rápidas"
+  },
+  "aud_list_q": {
+    "message": "¿Quieres tu propia lista de correos?"
+  },
+  "aud_list_t": {
+    "message": "Empiézala con un código QR"
+  },
+  "aud_list_p": {
+    "message": "Un cuento corto cada semana"
+  },
+  "aud_launch_q": {
+    "message": "¿Vas a lanzar algo pronto?"
+  },
+  "aud_launch_t": {
+    "message": "Reúne correos antes del lanzamiento"
+  },
+  "aud_launch_p": {
+    "message": "Sé el primero en probarlo"
+  },
+  "aud_talk_q": {
+    "message": "¿Das una charla o una clase?"
+  },
+  "aud_talk_t": {
+    "message": "Que escaneen para recibir las diapositivas"
+  },
+  "aud_talk_p": {
+    "message": "Recibe las diapositivas y notas"
+  },
+  "aud_shop_q": {
+    "message": "¿Tienes una tienda, café o puesto?"
+  },
+  "aud_shop_t": {
+    "message": "Que tus visitantes se unan a tu lista"
+  },
+  "aud_shop_p": {
+    "message": "Entérate primero de los nuevos cafés"
   }
 }

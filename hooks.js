@@ -1,13 +1,13 @@
 /**
  * MAIN-world hook emitter. Existing files call one guarded line
- * (CTS_Hooks.emit('usage'), etc.); this module turns that into a small,
+ * (CTS_Hooks.emit('analysis'), etc.); this module turns that into a small,
  * validated message for the ISOLATED world, where the 6.0 features live.
  * It does no work until the ISOLATED side announces it is ready, queues at
  * most 100 messages before that, and sends nothing for disabled features.
  * Nothing sent here can trigger an action; it only offers data the page
  * already holds. Messages travel as JSON strings in 'cts2:up' CustomEvents.
  *
- * - CTS_Hooks.emit(type, a, b) -> void: types 'usage' | 'analysis' | 'convraw' | 'convlist'
+ * - CTS_Hooks.emit(type, a, b) -> void: types 'analysis' | 'convraw'
  * - CTS_Hooks.markReady() -> void: flushes the queue (called when 'cts2:ready' fires)
  * - CTS_Hooks.sendRaw(type, id, data) -> void: used by rpc-main.js for request replies
  *
@@ -19,7 +19,7 @@
 
   const MAX_QUEUE = 100;
   const MAX_JSON_CHARS = 8 * 1024 * 1024;
-  const FEATURES_FOR = { usage: ['history'], analysis: ['history', 'handoff', 'library'], convraw: ['library'], convlist: ['library'] };
+  const FEATURES_FOR = { analysis: ['handoff'], convraw: ['handoff'] };
 
   let ready = false;
   const queue = [];
@@ -44,10 +44,6 @@
     if (!S) return null;
     const now = Date.now();
     switch (type) {
-      case 'usage':
-        // No numbers from Claude for this account: nothing true to record.
-        if (S.quotaMode === 'none') return null;
-        return { t: now, u5h: S.current5hUtil, u7d: S.current7dUtil, r5h: S.targetTimestamps['5h'], r7d: S.targetTimestamps['7d'], limitHit: !!S.isLimitHit };
       case 'analysis': {
         if (!a) return null;
         const meta = S.currentModelMeta;
@@ -57,8 +53,6 @@
       }
       case 'convraw':
         return a && typeof a === 'object' ? { id: b || null, json: a } : null;
-      case 'convlist':
-        return Array.isArray(a) ? { items: a.slice(0, 5000).map(c => ({ uuid: c && c.uuid, name: c && (c.name || c.title) || null, created_at: c && c.created_at || null, updated_at: c && c.updated_at || null })).filter(x => typeof x.uuid === 'string') } : null;
       default: return null;
     }
   }

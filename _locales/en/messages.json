@@ -168,9 +168,6 @@
   "popupOpenBtn": {
     "message": "Open Claude"
   },
-  "popupLoading": {
-    "message": "Loading your usage…"
-  },
   "popupNoWindow": {
     "message": "No active window"
   },
@@ -272,37 +269,6 @@
   "fbThanksBody": {
     "message": "The form is open in a new tab. A real person reads every answer."
   },
-  "openPanel": {
-    "message": "Open panel"
-  },
-  "chartPeaks": {
-    "message": "Daily peak usage"
-  },
-  "win5h": {
-    "message": "5-hour limit"
-  },
-  "win7d": {
-    "message": "7-day limit"
-  },
-  "dMin": {
-    "message": "$P1$ min",
-    "placeholders": {
-      "P1": {
-        "content": "$1"
-      }
-    }
-  },
-  "dHrMin": {
-    "message": "$P1$ h $P2$ min",
-    "placeholders": {
-      "P1": {
-        "content": "$1"
-      },
-      "P2": {
-        "content": "$2"
-      }
-    }
-  },
   "dismiss": {
     "message": "Dismiss"
   },
@@ -332,62 +298,6 @@
   "expFailed": {
     "message": "Could not save this chat. Please try again."
   },
-  "expListing": {
-    "message": "Listing your chats…"
-  },
-  "expProgress": {
-    "message": "Saved $P1$ of $P2$ chats ($P3$ failed)",
-    "placeholders": {
-      "P1": {
-        "content": "$1"
-      },
-      "P2": {
-        "content": "$2"
-      },
-      "P3": {
-        "content": "$3"
-      }
-    }
-  },
-  "expBulkDone": {
-    "message": "Done: $P1$ chats saved, $P2$ failed. See _export-report.txt inside the ZIP.",
-    "placeholders": {
-      "P1": {
-        "content": "$1"
-      },
-      "P2": {
-        "content": "$2"
-      }
-    }
-  },
-  "expCancelled": {
-    "message": "Stopped. $P1$ chats were saved into the ZIP.",
-    "placeholders": {
-      "P1": {
-        "content": "$1"
-      }
-    }
-  },
-  "expStoppedRate": {
-    "message": "Stopped because claude.ai asked us to slow down. Your progress is kept; you can resume later."
-  },
-  "expStoppedErrors": {
-    "message": "Stopped after repeated errors. Your progress is kept; you can resume later."
-  },
-  "expResume": {
-    "message": "Resume"
-  },
-  "expResumeText": {
-    "message": "An earlier export saved $P1$ of $P2$ chats. Resume where it stopped?",
-    "placeholders": {
-      "P1": {
-        "content": "$1"
-      },
-      "P2": {
-        "content": "$2"
-      }
-    }
-  },
   "lblAttachment": {
     "message": "Attachment"
   },
@@ -402,92 +312,6 @@
   },
   "roleClaude": {
     "message": "Claude"
-  },
-  "usageResets": {
-    "message": "Resets $P1$",
-    "placeholders": {
-      "P1": {
-        "content": "$1"
-      }
-    }
-  },
-  "usageNoReading": {
-    "message": "No reading yet. Send a message and it will appear here."
-  },
-  "historyEmpty": {
-    "message": "No history yet. It builds up as you use Claude."
-  },
-  "rangeDays": {
-    "message": "$P1$ days",
-    "placeholders": {
-      "P1": {
-        "content": "$1"
-      }
-    }
-  },
-  "limitHitsCount": {
-    "message": "You reached your limit $P1$ time(s) in this period.",
-    "placeholders": {
-      "P1": {
-        "content": "$1"
-      }
-    }
-  },
-  "limitHitsNone": {
-    "message": "You did not reach your limit in this period."
-  },
-  "untitled": {
-    "message": "Untitled chat"
-  },
-  "libUnavailable": {
-    "message": "Search is not available right now. Try again in a moment."
-  },
-  "libResultCount": {
-    "message": "$P1$ chats found",
-    "placeholders": {
-      "P1": {
-        "content": "$1"
-      }
-    }
-  },
-  "libNoResults": {
-    "message": "No chats found."
-  },
-  "libIndexProgress": {
-    "message": "Indexed $P1$ of $P2$ chats",
-    "placeholders": {
-      "P1": {
-        "content": "$1"
-      },
-      "P2": {
-        "content": "$2"
-      }
-    }
-  },
-  "libIndexDone": {
-    "message": "Done: $P1$ chats indexed.",
-    "placeholders": {
-      "P1": {
-        "content": "$1"
-      }
-    }
-  },
-  "libStoppedRate": {
-    "message": "Stopped because claude.ai asked us to slow down. You can continue later."
-  },
-  "libStoppedErrors": {
-    "message": "Stopped after repeated errors. You can continue later."
-  },
-  "libStoppedCancel": {
-    "message": "Stopped. $P1$ chats were indexed.",
-    "placeholders": {
-      "P1": {
-        "content": "$1"
-      }
-    }
-  },
-  "setDeleted": {
-    "message": "Everything TokenLens saved has been deleted."
   },
   "handoffBtn": {
     "message": "Continue in a new chat"
@@ -591,111 +415,6 @@
   "handoffHdrEnd": {
     "message": "End of carried context"
   },
-  "featHistory": {
-    "message": "Usage history"
-  },
-  "featExport": {
-    "message": "Export"
-  },
-  "featHandoff": {
-    "message": "Continue in a new chat"
-  },
-  "featLibrary": {
-    "message": "Search my chats"
-  },
-  "featThemes": {
-    "message": "Themes"
-  },
-  "featSnippets": {
-    "message": "Snippets"
-  },
-  "vm_label": {
-    "message": "Diagram"
-  },
-  "vm_title": {
-    "message": "Turn this reply into a diagram (opens VamimiAI in a new tab)"
-  },
-  "vm_opened": {
-    "message": "Opened in VamimiAI"
-  },
-  "vm_failed": {
-    "message": "Couldn’t open VamimiAI. Try again"
-  },
-  "vm_prompt": {
-    "message": "Turn this into a clear diagram. Pick the best type (flowchart, timeline, mind map, table, comparison and so on) for the content."
-  },
-  "vm_question": {
-    "message": "The question:"
-  },
-  "vm_answer": {
-    "message": "The answer:"
-  },
-  "vm_trimmed": {
-    "message": "[The rest of this reply was cut to fit.]"
-  },
-  "vm_coach": {
-    "message": "New: turn this reply into a diagram"
-  },
-  "vm_dismiss": {
-    "message": "Dismiss"
-  },
-  "vm_hint": {
-    "message": "Ask Claude something. The {label} button will appear under its reply."
-  },
-  "vm_close": {
-    "message": "Close"
-  },
-  "vm_cta": {
-    "message": "Show me the button"
-  },
-  "vm_visit": {
-    "message": "Or visit vamimi.com"
-  },
-  "vm_badge": {
-    "message": "New from the maker of TokenLens"
-  },
-  "vm_annTitle": {
-    "message": "Meet VamimiAI"
-  },
-  "vm_annSub": {
-    "message": "A website that turns text into diagrams."
-  },
-  "vm_annBody": {
-    "message": "Flowcharts, timelines, mind maps and tables, made from any Claude reply in one click."
-  },
-  "vm_step1": {
-    "message": "Ask Claude anything"
-  },
-  "vm_step2": {
-    "message": "Click {label} under the reply"
-  },
-  "vm_step3": {
-    "message": "VamimiAI opens with the reply ready. Press Send to get your diagram."
-  },
-  "vm_privacy": {
-    "message": "Nothing is sent until you press Send on VamimiAI."
-  },
-  "vm_demo1": {
-    "message": "Reply"
-  },
-  "vm_demo2": {
-    "message": "Step"
-  },
-  "vm_demo3": {
-    "message": "Diagram"
-  },
-  "vm_linkTip": {
-    "message": "Open Diagrams on vamimi.com, which turns text into diagrams (new tab)"
-  },
-  "vm_linkSub": {
-    "message": "Text to diagrams"
-  },
-  "vm_popupSub": {
-    "message": "Turn any Claude reply into a diagram"
-  },
-  "featVamimi": {
-    "message": "Diagram button (VamimiAI)"
-  },
   "vm_unavailShort": {
     "message": "Claude isn’t sharing usage numbers for this account"
   },
@@ -708,66 +427,6 @@
   "vm_unavailPopup": {
     "message": "TokenLens shows them again as soon as Claude does."
   },
-  "vm_unlockFree": {
-    "message": "Unlock Pro free"
-  },
-  "vm_unlockFreeTip": {
-    "message": "Opens VamimiAI. Pro unlocks for good once it loads."
-  },
-  "vm_popupSettings": {
-    "message": "Settings: choose what TokenLens shows"
-  },
-  "vm_visitUnlock": {
-    "message": "Or visit vamimi.com and unlock TokenLens Pro free"
-  },
-  "vm_you": {
-    "message": "You"
-  },
-  "vm_chatPrompt": {
-    "message": "Turn this conversation into a clear diagram. Pick the best type (flowchart, timeline, mind map, table, comparison and so on) for what it covers."
-  },
-  "ix_vmUnlockBtn": {
-    "message": "Unlock Pro free with VamimiAI"
-  },
-  "ix_vmUnlockFine": {
-    "message": "Opens VamimiAI, a site that turns text into diagrams, made by the maker of TokenLens. Pro unlocks for good as soon as it loads."
-  },
-  "ix_freeWord": {
-    "message": "Free"
-  },
-  "ix_freeNote": {
-    "message": "forever. No account, no payment."
-  },
-  "ix_unlockFreeBtn": {
-    "message": "Unlock Pro free"
-  },
-  "ix_endedToastFree": {
-    "message": "Your Pro trial has ended.{saved} Keep Pro free, for good, with one visit to VamimiAI."
-  },
-  "ix_freeNowToast": {
-    "message": "Good news: TokenLens Pro is free now. Unlock it for good with one visit to VamimiAI."
-  },
-  "ix_introToastFree": {
-    "message": "TokenLens Pro is on for {t} days: search all your chats, save them all and see your full usage history. After that it stays free with one visit to VamimiAI."
-  },
-  "ix_vmUnlockedTitle": {
-    "message": "TokenLens Pro is unlocked"
-  },
-  "ix_vmUnlockedBody": {
-    "message": "Thanks for checking out VamimiAI. Everything in TokenLens is yours now, for good."
-  },
-  "ix_stVamimi": {
-    "message": "TokenLens Pro is active, unlocked with VamimiAI."
-  },
-  "ix_stKeepFree": {
-    "message": "Keep Pro free"
-  },
-  "ix_mDiagram": {
-    "message": "Turn this chat into a diagram"
-  },
-  "ix_mDiagramD": {
-    "message": "With VamimiAI, by the maker of TokenLens"
-  },
   "ix_icOptions": {
     "message": "Options"
   },
@@ -779,12 +438,6 @@
   },
   "ix_icBarColor": {
     "message": "Bar color"
-  },
-  "ix_icAll": {
-    "message": "All settings"
-  },
-  "ix_icHidden": {
-    "message": "hidden. You can turn it back on any time in TokenLens Settings."
   },
   "ix_icUndo": {
     "message": "Undo"
@@ -806,15 +459,6 @@
   },
   "ix_uiDates": {
     "message": "Dates next to chat titles"
-  },
-  "ix_uiTools": {
-    "message": "Sidebar shortcuts"
-  },
-  "ix_uiVmLink": {
-    "message": "Diagrams shortcut in the sidebar"
-  },
-  "ix_uiDiagram": {
-    "message": "Diagram button on replies"
   },
   "ix_uiLevel": {
     "message": "Color bars by level"
@@ -840,19 +484,91 @@
   "ix_ghDates": {
     "message": "Show dates"
   },
-  "ix_ghTools": {
-    "message": "Show shortcuts"
-  },
-  "ix_ghVmLink": {
-    "message": "Show Diagrams"
-  },
-  "ix_ghDiagram": {
-    "message": "Diagram"
-  },
   "ix_uiTips": {
     "message": "Hover explanations"
   },
-  "ix_uiTipsD": {
-    "message": "Short explanations when you rest the pointer on something"
+  "vm_waiting": {
+    "message": "Claude sends your usage with each reply. It shows here after your next message."
+  },
+  "aud_by": {
+    "message": "From the maker of TokenLens"
+  },
+  "aud_body": {
+    "message": "People scan your code or open your link and leave their email. You keep the list."
+  },
+  "aud_company": {
+    "message": "Your name or project"
+  },
+  "aud_perk": {
+    "message": "What people get (optional)"
+  },
+  "aud_cta": {
+    "message": "Make mine"
+  },
+  "aud_note": {
+    "message": "Opens Vamimi Audience. Free to start, no card."
+  },
+  "aud_share": {
+    "message": "Copy a link for a friend"
+  },
+  "aud_copied": {
+    "message": "Link copied"
+  },
+  "aud_no": {
+    "message": "Don’t show these again"
+  },
+  "aud_hide": {
+    "message": "Not now"
+  },
+  "aud_headline": {
+    "message": "Stay in touch"
+  },
+  "aud_how": {
+    "message": "Point your phone’s camera at the code"
+  },
+  "aud_made_q": {
+    "message": "Made something useful?"
+  },
+  "aud_made_t": {
+    "message": "Share it, and keep the emails"
+  },
+  "aud_made_p": {
+    "message": "Get my 20 quick dinners"
+  },
+  "aud_list_q": {
+    "message": "Want your own email list?"
+  },
+  "aud_list_t": {
+    "message": "Start it with one QR code"
+  },
+  "aud_list_p": {
+    "message": "One short story every week"
+  },
+  "aud_launch_q": {
+    "message": "Launching something soon?"
+  },
+  "aud_launch_t": {
+    "message": "Collect emails before you launch"
+  },
+  "aud_launch_p": {
+    "message": "Be the first to try it"
+  },
+  "aud_talk_q": {
+    "message": "Giving a talk or a class?"
+  },
+  "aud_talk_t": {
+    "message": "Let people scan for the slides"
+  },
+  "aud_talk_p": {
+    "message": "Get the slides and notes"
+  },
+  "aud_shop_q": {
+    "message": "Run a shop, café or stall?"
+  },
+  "aud_shop_t": {
+    "message": "Let visitors join your list"
+  },
+  "aud_shop_p": {
+    "message": "Hear about new roasts first"
   }
 }
